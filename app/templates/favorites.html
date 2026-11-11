@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}收藏夹 - Personal Vault{% endblock %}
+
+{% block page_heading %}收藏夹{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/favorites.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="favorites-container">
+
+    <!-- 页面顶部 -->
+    <header class="favorites-header">
+        <div class="favorites-info">
+            <h1>我的收藏</h1>
+            <p>集中管理你收藏的文章和文件。</p>
+        </div>
+
+        <span class="favorites-count">共 6 项收藏</span>
+    </header>
+
+    <!-- 收藏类型筛选 -->
+    <div class="favorites-filter">
+        <button type="button" class="favorite-filter-item active">全部</button>
+        <button type="button" class="favorite-filter-item">文章</button>
+        <button type="button" class="favorite-filter-item">文件</button>
+    </div>
+
+    <!-- 收藏列表 -->
+    <section class="favorites-content">
+
+        <div class="favorites-list-header">
+            <h2>收藏内容</h2>
+        </div>
+
+        <div class="favorites-list">
+
+            <div class="favorite-item">
+                <div class="favorite-info">
+                    <h3>Python 装饰器详解</h3>
+                    <p>理解 Python 装饰器的基本原理与实际应用。</p>
+                </div>
+                <div class="favorite-meta">
+                    <span class="favorite-type article">文章</span>
+                    <span>2026-11-10</span>
+                    <button type="button">取消收藏</button>
+                </div>
+            </div>
+
+            <div class="favorite-item">
+                <div class="favorite-info">
+                    <h3>Docker 学习手册.pdf</h3>
+                    <p>Docker 常用命令和容器部署资料。</p>
+                </div>
+                <div class="favorite-meta">
+                    <span class="favorite-type file">文件</span>
+                    <span>2026-11-09</span>
+                    <button type="button">取消收藏</button>
+                </div>
+            </div>
+
+            <div class="favorite-item">
+                <div class="favorite-info">
+                    <h3>Flask 项目开发笔记</h3>
+                    <p>Flask 应用工厂、路由和数据库相关知识。</p>
+                </div>
+                <div class="favorite-meta">
+                    <span class="favorite-type article">文章</span>
+                    <span>2026-11-08</span>
+                    <button type="button">取消收藏</button>
+                </div>
+            </div>
+
+            <div class="favorite-item">
+                <div class="favorite-info">
+                    <h3>系统架构图.png</h3>
+                    <p>Personal Vault 项目系统架构图。</p>
+                </div>
+                <div class="favorite-meta">
+                    <span class="favorite-type file">文件</span>
+                    <span>2026-11-07</span>
+                    <button type="button">取消收藏</button>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

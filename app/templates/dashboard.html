@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}工作台 - Personal Vault{% endblock %}
+
+{% block page_heading %}工作台{% endblock %}
+{% block extra_css %}
+<link rel="styelsheet" href="{{ url_for('static',filename='css/dashboard.css') }}">
+{% endblock %}
+{% block content %}
+
+<div class="dashboard">
+
+    <!-- 欢迎区域 -->
+    <div class="welcome-section">
+        <h1>欢迎使用 Personal Vault</h1>
+        <p>管理你的文件、文章和个人数字资产。</p>
+    </div>
+
+    <!-- 资源统计区域 -->
+    <div class="stats-section">
+
+        <div class="stat-card">
+            <h3>仓库数量</h3>
+            <p>3</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>文件数量</h3>
+            <p>128</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>文章数量</h3>
+            <p>36</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>收藏数量</h3>
+            <p>12</p>
+        </div>
+
+    </div>
+
+    <!-- 最近访问区域 -->
+    <div class="recent-section">
+
+        <h2>最近访问</h2>
+
+        <div class="recent-list">
+
+            <div class="recent-item">
+                <span>Python 学习笔记</span>
+                <span>文章</span>
+            </div>
+
+            <div class="recent-item">
+                <span>项目需求文档.pdf</span>
+                <span>文件</span>
+            </div>
+
+            <div class="recent-item">
+                <span>Docker 学习记录</span>
+                <span>文章</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}文章管理 - Personal Vault{% endblock %}
+
+{% block page_heading %}文章管理{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/articles.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="articles-container">
+
+    <!-- 页面顶部 -->
+    <header class="articles-header">
+
+        <div class="articles-info">
+            <h1>文章管理</h1>
+            <p>管理和维护你的个人文章与知识笔记。</p>
+        </div>
+
+        <div class="articles-actions">
+            <input
+                type="text"
+                class="articles-search"
+                placeholder="搜索文章..."
+            >
+
+            <button type="button" class="create-article-button">
+                + 新建文章
+            </button>
+        </div>
+
+    </header>
+
+    <!-- 文章筛选 -->
+    <div class="articles-filter">
+        <button type="button" class="filter-item active">全部文章</button>
+        <button type="button" class="filter-item">已发布</button>
+        <button type="button" class="filter-item">草稿</button>
+    </div>
+
+    <!-- 文章列表 -->
+    <section class="articles-content">
+
+        <div class="articles-list-header">
+            <h2>我的文章</h2>
+            <span>共 3 篇文章</span>
+        </div>
+
+        <div class="articles-list">
+
+            <div class="article-item">
+                <div class="article-info">
+                    <h3>Python 学习笔记</h3>
+                    <p>记录 Python 基础知识与学习过程。</p>
+                </div>
+
+                <div class="article-meta">
+                    <span>个人学习仓库</span>
+                    <span>2026-11-10</span>
+                    <span class="article-status published">已发布</span>
+                </div>
+            </div>
+
+            <div class="article-item">
+                <div class="article-info">
+                    <h3>Docker 学习记录</h3>
+                    <p>整理 Docker 镜像、容器和部署相关知识。</p>
+                </div>
+
+                <div class="article-meta">
+                    <span>技术笔记仓库</span>
+                    <span>2026-11-09</span>
+                    <span class="article-status draft">草稿</span>
+                </div>
+            </div>
+
+            <div class="article-item">
+                <div class="article-info">
+                    <h3>Flask 项目开发记录</h3>
+                    <p>记录 Flask 后端项目的开发过程。</p>
+                </div>
+
+                <div class="article-meta">
+                    <span>项目资料仓库</span>
+                    <span>2026-11-08</span>
+                    <span class="article-status published">已发布</span>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

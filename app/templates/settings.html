@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}个人设置 - Personal Vault{% endblock %}
+
+{% block page_heading %}个人设置{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="settings-container">
+
+    <!-- 页面介绍 -->
+    <header class="settings-header">
+        <div>
+            <h1>个人设置</h1>
+            <p>管理你的账户信息、安全设置和个人偏好。</p>
+        </div>
+    </header>
+
+    <!-- 个人资料 -->
+    <section class="settings-section">
+
+        <div class="settings-section-header">
+            <h2>个人资料</h2>
+            <p>管理你的基本账户信息。</p>
+        </div>
+
+        <div class="settings-form">
+
+            <div class="settings-avatar">
+                <div class="avatar-preview">I</div>
+                <div>
+                    <strong>个人头像</strong>
+                    <p>设置你的账户头像。</p>
+                    <button type="button">更换头像</button>
+                </div>
+            </div>
+
+            <div class="settings-field">
+                <label for="username">用户名</label>
+                <input type="text" id="username" value="Iroha">
+            </div>
+
+            <div class="settings-field">
+                <label for="email">电子邮箱</label>
+                <input type="email" id="email" value="example@email.com">
+            </div>
+
+            <div class="settings-field">
+                <label for="description">个人简介</label>
+                <textarea id="description" rows="3"
+                    placeholder="介绍一下你自己..."></textarea>
+            </div>
+
+            <div class="settings-actions">
+                <button type="button" class="save-button">保存修改</button>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- 账户安全 -->
+    <section class="settings-section">
+
+        <div class="settings-section-header">
+            <h2>账户安全</h2>
+            <p>管理密码和账户访问安全。</p>
+        </div>
+
+        <div class="settings-option">
+            <div>
+                <strong>修改密码</strong>
+                <p>定期修改密码有助于保护账户安全。</p>
+            </div>
+            <button type="button">修改密码</button>
+        </div>
+
+        <div class="settings-option">
+            <div>
+                <strong>登录记录</strong>
+                <p>查看近期账户登录情况。</p>
+            </div>
+            <button type="button">查看记录</button>
+        </div>
+
+    </section>
+
+    <!-- 存储设置 -->
+    <section class="settings-section">
+
+        <div class="settings-section-header">
+            <h2>存储空间</h2>
+            <p>查看当前账户的存储使用情况。</p>
+        </div>
+
+        <div class="storage-info">
+            <div class="storage-text">
+                <strong>已使用空间</strong>
+                <span>2.4 GB / 10 GB</span>
+            </div>
+
+            <div class="storage-progress">
+                <div class="storage-progress-bar"></div>
+            </div>
+
+            <p>当前已使用 24% 的存储空间。</p>
+        </div>
+
+    </section>
+
+    <!-- 账户操作 -->
+    <section class="settings-section danger-section">
+
+        <div class="settings-section-header">
+            <h2>危险操作</h2>
+            <p>以下操作可能对账户和数据产生不可逆影响。</p>
+        </div>
+
+        <div class="settings-option">
+            <div>
+                <strong>注销账户</strong>
+                <p>永久注销账户并按照项目的数据清理规则处理关联数据。</p>
+            </div>
+            <button type="button" class="danger-button">注销账户</button>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

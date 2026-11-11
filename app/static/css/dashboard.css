@@ -1,0 +1,91 @@
+/* ==============================
+   1. 工作台整体布局
+   ============================== */
+
+.dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+/* ==============================
+   2. 欢迎区域
+   ============================== */
+
+.welcome-section h1 {
+    font-size: 26px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.welcome-section p {
+    font-size: 14px;
+    color: #64748b;
+}
+/* ==============================
+   3. 统计卡片区域
+   ============================== */
+
+.stats-section {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+.stat-card {
+    background-color: #ffffff;
+    padding: 24px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+}
+
+.stat-card h3 {
+    font-size: 14px;
+    font-weight: 400;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.stat-card p {
+    font-size: 28px;
+    font-weight: 600;
+    color: #1e293b;
+}
+/* ==============================
+   4. 最近访问区域
+   ============================== */
+
+.recent-section {
+    background-color: #ffffff;
+    padding: 24px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+}
+
+.recent-section h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 20px;
+}
+.recent-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.recent-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.recent-item span:first-child {
+    font-size: 14px;
+    color: #334155;
+}
+
+.recent-item span:last-child {
+    font-size: 13px;
+    color: #64748b;
+}

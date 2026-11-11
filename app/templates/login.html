@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>登录 - Personal Vault</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <!-- 登录卡片 -->
+        <div class="login-card">
+
+            <!-- 品牌区域 -->
+            <div class="login-header">
+                <h1>Personal Vault</h1>
+                <p>登录你的个人数字资产管理平台</p>
+            </div>
+
+            <!-- 登录表单 -->
+            <form class="login-form">
+
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="请输入用户名"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="请输入密码"
+                    >
+                </div>
+
+                <button type="submit">登录</button>
+
+            </form>
+
+            <!-- 注册入口 -->
+            <div class="login-footer">
+                <span>还没有账号？</span>
+                <a href="/register">立即注册</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

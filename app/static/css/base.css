@@ -1,0 +1,128 @@
+/* ==============================
+   1. 全局基础设置
+   ============================== */
+
+*{
+
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, "Microsoft YaHei", sans-serif;
+    background-color: #f5f7fb;
+    color: #1e293b;
+    line-height: 1.6;
+}
+/* ==============================
+   2. 页面整体布局
+   ============================== */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+/* ==============================
+   3. 左侧导航栏
+   ============================== */
+   .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background-color: #243247;
+    color: #ffffff;
+    padding: 24px 16px;
+   }
+/* ==============================
+   4. 右侧页面区域
+   ============================== */
+.main-container {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}   
+/* ==============================
+   5. 顶部导航栏
+   ============================== */
+.header {
+    height: 68px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+}   
+
+.header-left {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.user-avatar {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #4f46e5;
+    color: #ffffff;
+    font-weight: 600;
+}
+/* ==============================
+   6. 侧边栏内容
+   ============================== */
+
+.logo {
+    padding: 8px 8px 32px;
+} 
+
+.logo h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav-item {
+    display: block;
+    padding: 11px 14px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background-color 0.2s,color 0.2s;
+}
+
+.nav-item:hover {
+    background-color: #4f46e5;
+    color: #ffffff;
+}
+/* ==============================
+   7. 右侧主内容区
+   ============================== */
+.main-container {
+    flex: 1;
+    min-height: 0;
+    padding: 32px;
+    overflow-y: auto;
+}   
+.nav-item.active {
+    background-color: #4f46e5;
+    color: #ffffff;
+}

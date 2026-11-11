@@ -1,0 +1,117 @@
+.favorites-container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* 页面顶部 */
+.favorites-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.favorites-info h1 {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.favorites-info p {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.favorites-count {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+/* 类型筛选 */
+.favorites-filter {
+    display: flex;
+    gap: 12px;
+}
+
+.favorite-filter-item {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+    color: #6b7280;
+    cursor: pointer;
+}
+
+.favorite-filter-item.active {
+    background-color: #eef2ff;
+    color: #4f46e5;
+}
+
+/* 收藏列表 */
+.favorites-content {
+    padding: 24px;
+    background-color: #ffffff;
+    border-radius: 12px;
+}
+
+.favorites-list-header {
+    margin-bottom: 20px;
+}
+
+.favorites-list-header h2 {
+    font-size: 18px;
+}
+
+.favorites-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.favorite-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.favorite-info h3 {
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.favorite-info p {
+    color: #9ca3af;
+    font-size: 13px;
+}
+
+.favorite-meta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.favorite-type {
+    padding: 5px 10px;
+    border-radius: 6px;
+}
+
+.favorite-type.article {
+    background-color: #eef2ff;
+    color: #4f46e5;
+}
+
+.favorite-type.file {
+    background-color: #fff7ed;
+    color: #ea580c;
+}
+
+.favorite-meta button {
+    padding: 6px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #6b7280;
+    cursor: pointer;
+}

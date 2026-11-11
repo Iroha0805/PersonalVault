@@ -1,0 +1,140 @@
+.recycle-bin-container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* 页面顶部 */
+.recycle-bin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.recycle-bin-info h1 {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.recycle-bin-info p {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.empty-bin-button {
+    height: 42px;
+    padding: 0 16px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #dc2626;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.empty-bin-button:hover {
+    background-color: #fef2f2;
+}
+
+/* 提示信息 */
+.recycle-bin-notice {
+    padding: 14px 18px;
+    border-radius: 8px;
+    background-color: #fff7ed;
+    color: #c2410c;
+    font-size: 14px;
+}
+
+/* 类型筛选 */
+.recycle-bin-filter {
+    display: flex;
+    gap: 12px;
+}
+
+.recycle-filter-item {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+    color: #6b7280;
+    cursor: pointer;
+}
+
+.recycle-filter-item.active {
+    background-color: #eef2ff;
+    color: #4f46e5;
+}
+
+/* 回收站列表 */
+.recycle-bin-content {
+    padding: 24px;
+    border-radius: 12px;
+    background-color: #ffffff;
+}
+
+.recycle-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.recycle-list-header h2 {
+    font-size: 18px;
+}
+
+.recycle-list-header span {
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+.recycle-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.recycle-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.recycle-info h3 {
+    margin-bottom: 8px;
+    font-size: 15px;
+}
+
+.recycle-info span {
+    color: #9ca3af;
+    font-size: 13px;
+}
+
+.recycle-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.restore-button,
+.delete-button {
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.restore-button {
+    border: 1px solid #c7d2fe;
+    background-color: #eef2ff;
+    color: #4f46e5;
+}
+
+.delete-button {
+    border: 1px solid #fecaca;
+    background-color: #ffffff;
+    color: #dc2626;
+}

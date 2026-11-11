@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}回收站 - Personal Vault{% endblock %}
+
+{% block page_heading %}回收站{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/recycle_bin.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="recycle-bin-container">
+
+    <!-- 页面顶部 -->
+    <header class="recycle-bin-header">
+        <div class="recycle-bin-info">
+            <h1>回收站</h1>
+            <p>查看、恢复或彻底删除已删除的资源。</p>
+        </div>
+
+        <button type="button" class="empty-bin-button">
+            清空回收站
+        </button>
+    </header>
+
+    <!-- 回收站提示 -->
+    <div class="recycle-bin-notice">
+        回收站中的资源仍会占用存储空间，彻底删除后将无法恢复。
+    </div>
+
+    <!-- 类型筛选 -->
+    <div class="recycle-bin-filter">
+        <button type="button" class="recycle-filter-item active">全部</button>
+        <button type="button" class="recycle-filter-item">文章</button>
+        <button type="button" class="recycle-filter-item">文件</button>
+        <button type="button" class="recycle-filter-item">文件夹</button>
+    </div>
+
+    <!-- 回收站列表 -->
+    <section class="recycle-bin-content">
+
+        <div class="recycle-list-header">
+            <h2>已删除的资源</h2>
+            <span>共 4 项</span>
+        </div>
+
+        <div class="recycle-list">
+
+            <div class="recycle-item">
+                <div class="recycle-info">
+                    <h3>Python 学习笔记</h3>
+                    <span>文章 · 个人学习仓库</span>
+                </div>
+
+                <div class="recycle-meta">
+                    <span>2026-11-10 删除</span>
+                    <button type="button" class="restore-button">恢复</button>
+                    <button type="button" class="delete-button">彻底删除</button>
+                </div>
+            </div>
+
+            <div class="recycle-item">
+                <div class="recycle-info">
+                    <h3>项目需求文档.pdf</h3>
+                    <span>文件 · 项目资料仓库</span>
+                </div>
+
+                <div class="recycle-meta">
+                    <span>2026-11-09 删除</span>
+                    <button type="button" class="restore-button">恢复</button>
+                    <button type="button" class="delete-button">彻底删除</button>
+                </div>
+            </div>
+
+            <div class="recycle-item">
+                <div class="recycle-info">
+                    <h3>旧版项目资料</h3>
+                    <span>文件夹 · 个人学习仓库</span>
+                </div>
+
+                <div class="recycle-meta">
+                    <span>2026-11-08 删除</span>
+                    <button type="button" class="restore-button">恢复</button>
+                    <button type="button" class="delete-button">彻底删除</button>
+                </div>
+            </div>
+
+            <div class="recycle-item">
+                <div class="recycle-info">
+                    <h3>Docker 学习记录</h3>
+                    <span>文章 · 技术笔记仓库</span>
+                </div>
+
+                <div class="recycle-meta">
+                    <span>2026-11-07 删除</span>
+                    <button type="button" class="restore-button">恢复</button>
+                    <button type="button" class="delete-button">彻底删除</button>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

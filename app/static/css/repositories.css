@@ -1,0 +1,136 @@
+.repositories-container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* 页面顶部 */
+.repositories-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.repositories-info h1 {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.repositories-info p {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.create-repository-button {
+    height: 42px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 8px;
+    background-color: #4f46e5;
+    color: #ffffff;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.create-repository-button:hover {
+    background-color: #4338ca;
+}
+
+/* 仓库统计 */
+.repository-overview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.overview-card {
+    padding: 22px;
+    background-color: #ffffff;
+    border-radius: 12px;
+}
+
+.overview-card span {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.overview-card h2 {
+    margin-top: 12px;
+    font-size: 26px;
+    color: #111827;
+}
+
+/* 仓库列表 */
+.repositories-content {
+    padding: 24px;
+    background-color: #ffffff;
+    border-radius: 12px;
+}
+
+.repositories-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.repositories-list-header h2 {
+    font-size: 18px;
+}
+
+.repositories-list-header span {
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+.repositories-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.repository-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.repository-info h3 {
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.repository-info p {
+    color: #9ca3af;
+    font-size: 13px;
+}
+
+.repository-meta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.repository-visibility {
+    padding: 5px 10px;
+    border-radius: 6px;
+    background-color: #f3f4f6;
+    color: #6b7280;
+}
+
+.repository-visibility.public {
+    background-color: #ecfdf5;
+    color: #059669;
+}
+
+.repository-meta button {
+    padding: 6px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #374151;
+    cursor: pointer;
+}

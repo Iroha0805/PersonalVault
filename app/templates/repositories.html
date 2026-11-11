@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}仓库管理 - Personal Vault{% endblock %}
+
+{% block page_heading %}仓库管理{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/repositories.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="repositories-container">
+
+    <!-- 页面顶部 -->
+    <header class="repositories-header">
+        <div class="repositories-info">
+            <h1>仓库管理</h1>
+            <p>创建和管理你的个人内容仓库。</p>
+        </div>
+
+        <button type="button" class="create-repository-button">
+            + 创建仓库
+        </button>
+    </header>
+
+    <!-- 仓库统计 -->
+    <section class="repository-overview">
+        <div class="overview-card">
+            <span>仓库总数</span>
+            <h2>3</h2>
+        </div>
+
+        <div class="overview-card">
+            <span>文章总数</span>
+            <h2>12</h2>
+        </div>
+
+        <div class="overview-card">
+            <span>文件总数</span>
+            <h2>28</h2>
+        </div>
+    </section>
+
+    <!-- 仓库列表 -->
+    <section class="repositories-content">
+
+        <div class="repositories-list-header">
+            <h2>我的仓库</h2>
+            <span>共 3 个仓库</span>
+        </div>
+
+        <div class="repositories-list">
+
+            <div class="repository-item">
+                <div class="repository-info">
+                    <h3>个人学习仓库</h3>
+                    <p>用于整理日常学习笔记和技术知识。</p>
+                </div>
+
+                <div class="repository-meta">
+                    <span>文章 5 篇</span>
+                    <span>文件 8 个</span>
+                    <span class="repository-visibility">私密</span>
+                    <button type="button">管理</button>
+                </div>
+            </div>
+
+            <div class="repository-item">
+                <div class="repository-info">
+                    <h3>技术笔记仓库</h3>
+                    <p>记录 Python、Flask、Docker 等技术内容。</p>
+                </div>
+
+                <div class="repository-meta">
+                    <span>文章 4 篇</span>
+                    <span>文件 12 个</span>
+                    <span class="repository-visibility public">公开</span>
+                    <button type="button">管理</button>
+                </div>
+            </div>
+
+            <div class="repository-item">
+                <div class="repository-info">
+                    <h3>项目资料仓库</h3>
+                    <p>保存项目文档、架构设计和开发资料。</p>
+                </div>
+
+                <div class="repository-meta">
+                    <span>文章 3 篇</span>
+                    <span>文件 8 个</span>
+                    <span class="repository-visibility">私密</span>
+                    <button type="button">管理</button>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

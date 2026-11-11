@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}文件管理 - Personal Vault{% endblock %}
+
+{% block page_heading %}文件管理{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/files.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="files-container">
+
+    <!-- 页面顶部 -->
+    <header class="files-header">
+
+        <div class="files-info">
+            <h1>文件管理</h1>
+            <p>管理你的文件、文件夹和数字资料。</p>
+        </div>
+
+        <div class="files-actions">
+            <input
+                type="text"
+                class="files-search"
+                placeholder="搜索文件..."
+            >
+
+            <button type="button" class="upload-button">
+                上传文件
+            </button>
+
+            <button type="button" class="create-folder-button">
+                + 新建文件夹
+            </button>
+        </div>
+
+    </header>
+
+    <!-- 文件类型筛选 -->
+    <div class="files-filter">
+        <button type="button" class="file-filter-item active">全部文件</button>
+        <button type="button" class="file-filter-item">文档</button>
+        <button type="button" class="file-filter-item">图片</button>
+        <button type="button" class="file-filter-item">视频</button>
+        <button type="button" class="file-filter-item">其他</button>
+    </div>
+
+    <!-- 文件列表 -->
+    <section class="files-content">
+
+        <div class="files-list-header">
+            <h2>我的文件</h2>
+            <span>共 4 项</span>
+        </div>
+
+        <div class="files-list">
+
+            <div class="file-item">
+                <div class="file-info">
+                    <h3>项目资料</h3>
+                    <span>文件夹</span>
+                </div>
+                <div class="file-meta">
+                    <span>2026-11-10</span>
+                    <span>—</span>
+                    <button type="button">更多</button>
+                </div>
+            </div>
+
+            <div class="file-item">
+                <div class="file-info">
+                    <h3>项目需求文档.pdf</h3>
+                    <span>PDF 文档</span>
+                </div>
+                <div class="file-meta">
+                    <span>2026-11-09</span>
+                    <span>2.5 MB</span>
+                    <button type="button">更多</button>
+                </div>
+            </div>
+
+            <div class="file-item">
+                <div class="file-info">
+                    <h3>系统架构图.png</h3>
+                    <span>图片</span>
+                </div>
+                <div class="file-meta">
+                    <span>2026-11-08</span>
+                    <span>1.2 MB</span>
+                    <button type="button">更多</button>
+                </div>
+            </div>
+
+            <div class="file-item">
+                <div class="file-info">
+                    <h3>项目演示视频.mp4</h3>
+                    <span>视频</span>
+                </div>
+                <div class="file-meta">
+                    <span>2026-11-07</span>
+                    <span>45 MB</span>
+                    <button type="button">更多</button>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

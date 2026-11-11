@@ -1,0 +1,202 @@
+.settings-container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* 页面顶部 */
+.settings-header h1 {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.settings-header p {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+/* 设置模块 */
+.settings-section {
+    padding: 24px;
+    background-color: #ffffff;
+    border-radius: 12px;
+}
+
+.settings-section-header {
+    margin-bottom: 24px;
+}
+
+.settings-section-header h2 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.settings-section-header p {
+    color: #9ca3af;
+    font-size: 13px;
+}
+
+/* 个人资料 */
+.settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.settings-avatar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.avatar-preview {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background-color: #eef2ff;
+    color: #4f46e5;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.settings-avatar strong,
+.settings-option strong {
+    font-size: 14px;
+}
+
+.settings-avatar p,
+.settings-option p {
+    margin-top: 6px;
+    color: #9ca3af;
+    font-size: 13px;
+}
+
+.settings-avatar button {
+    margin-top: 8px;
+    padding: 6px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background-color: #ffffff;
+    cursor: pointer;
+}
+
+/* 表单字段 */
+.settings-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.settings-field label {
+    color: #374151;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.settings-field input,
+.settings-field textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
+
+.settings-field input:focus,
+.settings-field textarea:focus {
+    border-color: #4f46e5;
+}
+
+.settings-field textarea {
+    resize: vertical;
+}
+
+.settings-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.save-button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background-color: #4f46e5;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.save-button:hover {
+    background-color: #4338ca;
+}
+
+/* 安全设置 */
+.settings-option {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 0;
+    border-top: 1px solid #f3f4f6;
+}
+
+.settings-option button {
+    padding: 8px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    background-color: #ffffff;
+    color: #374151;
+    cursor: pointer;
+}
+
+/* 存储空间 */
+.storage-info {
+    padding: 20px;
+    border-radius: 8px;
+    background-color: #f9fafb;
+}
+
+.storage-text {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    font-size: 14px;
+}
+
+.storage-progress {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 10px;
+    background-color: #e5e7eb;
+}
+
+.storage-progress-bar {
+    width: 24%;
+    height: 100%;
+    border-radius: 10px;
+    background-color: #4f46e5;
+}
+
+.storage-info p {
+    margin-top: 10px;
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+/* 危险操作 */
+.danger-section {
+    border: 1px solid #fee2e2;
+}
+
+.danger-button {
+    border-color: #fecaca !important;
+    color: #dc2626 !important;
+}
+
+.danger-button:hover {
+    background-color: #fef2f2 !important;
+}

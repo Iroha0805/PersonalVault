@@ -1,0 +1,341 @@
+/* ==============================
+   1. 全局基础设置
+   ============================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, "Microsoft YaHei", sans-serif;
+    background-color: #f5f7fb;
+    color: #1e293b;
+}
+
+/* ==============================
+   2. 页面整体容器
+   ============================== */
+
+.resources-container {
+    min-height: 100vh;
+    padding: 32px;
+}
+
+/* ==============================
+   3. 页面顶部
+   ============================== */
+
+.resources-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+}
+
+.header-info h1 {
+    font-size: 26px;
+    margin-bottom: 8px;
+}
+
+.header-info p {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+/* ==============================
+   4. 搜索框和新建按钮
+   ============================== */
+
+.search-input {
+    width: 240px;
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
+
+.search-input:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.create-button {
+    height: 42px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 8px;
+    background-color: #4f46e5;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.create-button:hover {
+    background-color: #4338ca;
+}
+/* ==============================
+   5. 页面主体布局
+   ============================== */
+
+.resources-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+/* 左侧资源类型筛选栏 */
+
+.resources-sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    padding: 24px;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+/* 右侧资源列表区域 */
+
+.resource-content {
+    flex: 1;
+    min-width: 0;
+    padding: 24px;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+/* ==============================
+   6. 左侧资源筛选菜单
+   ============================== */
+
+.resources-sidebar h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.resource-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.resource-nav-item {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.resource-nav-item:hover {
+    background-color: #f1f5f9;
+    color: #1e293b;
+}
+
+.resource-nav-item.active {
+    background-color: #eef2ff;
+    color: #4f46e5;
+    font-weight: 600;
+}
+/* ==============================
+   7. 右侧资源列表
+   ============================== */
+
+.resource-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.resource-list-header h2 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.resource-list-header span {
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* 单条资源 */
+
+.resource-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.resource-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.resource-info h3 {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.resource-info span {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.resource-meta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.resource-meta span {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.resource-meta button {
+    padding: 6px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #475569;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.resource-meta button:hover {
+    background-color: #f1f5f9;
+}
+/* ==============================
+   8. 平板和窄屏幕适配
+   ============================== */
+
+@media (max-width: 768px) {
+
+    /* 页面边距 */
+    .resources-container {
+        padding: 20px;
+    }
+
+    /* 顶部区域改为纵向排列 */
+    .resources-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+    }
+
+    /* 搜索框和按钮 */
+    .header-actions {
+        width: 100%;
+    }
+
+    .search-input {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* 主体改为纵向排列 */
+    .resources-main {
+        flex-direction: column;
+    }
+
+    /* 左侧筛选栏占满宽度 */
+    .resources-sidebar {
+        width: 100%;
+    }
+
+    /* 筛选菜单横向排列 */
+    .resource-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    /* 资源列表占满宽度 */
+    .resource-content {
+        width: 100%;
+    }
+}
+/* ==============================
+   9. 平板和窄屏幕适配
+   ============================== */
+
+@media (max-width: 768px) {
+
+    /* 缩小左侧导航栏 */
+    .sidebar {
+        width: 180px;
+        padding: 20px 12px;
+    }
+
+    /* 缩小右侧内容区边距 */
+    .header {
+        padding: 0 20px;
+    }
+
+    .main-content {
+        padding: 20px;
+    }
+
+}
+/* ==============================
+   10. 手机端适配
+   ============================== */
+
+@media (max-width: 600px) {
+
+    /* 整体布局改为纵向 */
+    .app-container {
+        flex-direction: column;
+    }
+
+    /* 侧边栏移动到顶部 */
+    .sidebar {
+        width: 100%;
+        padding: 12px 16px;
+    }
+
+    /* 缩小 Logo 区域 */
+    .logo {
+        padding: 4px 8px 12px;
+    }
+
+    /* 导航菜单横向排列 */
+    .sidebar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .nav-item {
+        padding: 8px 10px;
+    }
+
+    /* 顶部栏 */
+    .header {
+        height: auto;
+        min-height: 60px;
+        padding: 12px 16px;
+    }
+
+    /* 页面主体 */
+    .main-content {
+        padding: 16px;
+    }
+
+}

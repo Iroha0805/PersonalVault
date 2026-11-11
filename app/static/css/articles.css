@@ -1,0 +1,191 @@
+/* ==============================
+   1. 页面整体布局
+   ============================== */
+
+.articles-container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* ==============================
+   2. 页面顶部
+   ============================== */
+
+.articles-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.articles-info h1 {
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.articles-info p {
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* ==============================
+   3. 搜索框和新建按钮
+   ============================== */
+
+.articles-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.articles-search {
+    width: 240px;
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
+
+.articles-search:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.create-article-button {
+    height: 42px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 8px;
+    background-color: #4f46e5;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.create-article-button:hover {
+    background-color: #4338ca;
+}
+/* ==============================
+   4. 文章状态筛选
+   ============================== */
+
+.articles-filter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.filter-item {
+    padding: 9px 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #64748b;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filter-item:hover {
+    background-color: #f1f5f9;
+}
+
+.filter-item.active {
+    background-color: #eef2ff;
+    border-color: #c7d2fe;
+    color: #4f46e5;
+    font-weight: 600;
+}
+/* ==============================
+   5. 文章列表容器
+   ============================== */
+
+.articles-content {
+    padding: 24px;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.articles-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.articles-list-header h2 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.articles-list-header span {
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* ==============================
+   6. 单篇文章
+   ============================== */
+
+.articles-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.article-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.article-info h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.article-info p {
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* 文章右侧信息 */
+
+.article-meta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-shrink: 0;
+}
+
+.article-meta span {
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* 文章状态 */
+
+.article-meta .article-status {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.article-status.published {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.article-status.draft {
+    background-color: #fef3c7;
+    color: #b45309;
+}

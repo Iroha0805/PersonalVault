@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Personal Vault{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    {% block extra_css %}{% endblock%}
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- 左侧导航栏 -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>Personal Vault</h2>
+            </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">工作台</a>
+            <a href="{{ url_for('repositories') }}" class="nav-item {% if request.endpoint == 'repositories' %}active{% endif %}">我的仓库</a>
+            <a href="{{ url_for('resources') }}" class="nav-item {% if request.endpoint == 'resources' %}active{% endif %}">资源管理</a>
+            <a href="{{ url_for('files') }}" class="nav-item {% if request.endpoint == 'files' %}active{% endif %}">文件管理</a>
+            <a href="{{ url_for('articles') }}" class="nav-item {% if request.endpoint == 'articles' %}active{% endif %}">文章管理</a>
+            <a href="{{ url_for('favorites') }}" class="nav-item {% if request.endpoint == 'favorites' %}active{% endif %}">收藏夹</a>
+            <a href="{{ url_for('recycle_bin') }}" class="nav-item {% if request.endpoint == 'recycle_bin' %}active{% endif %}">回收站</a>
+            <a href="{{ url_for('settings') }}" class="nav-item {% if request.endpoint == 'settings' %}active{% endif %}">个人设置</a>
+        </nav>
+        </aside>
+
+        <!-- 右侧页面区域 -->
+        <div class="main-container">
+
+            <!-- 顶部导航栏 -->
+            <header class="header">
+                <div class="header-left">
+                    <h3>{% block page_heading %}工作台{% endblock %}</h3>
+                </div>
+
+                <div class="header-right">
+                    <span>欢迎回来</span>
+                    <div class="user-avatar">I</div>
+                </div>
+            </header>
+
+            <!-- 页面主体内容 -->
+            <main class="main-content">
+                {% block content %}
+                {% endblock %}
+            </main>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
