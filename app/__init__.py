@@ -1,46 +1,42 @@
-from flask import Flask,render_template
+from flask import Flask
+from dotenv import load_dotenv
+load_dotenv()
+from app.config import Config
+from app.routes.auth import auth_bp
+from app.routes.main import main_bp
+from app.routes.resource import resource_bp
+from app.routes.article import article_bp
+from app.routes.file import file_bp
+from app.routes.repository import repository_bp
+from app.routes.favorite import favorite_bp
+from app.routes.recycle_bin import recycle_bin_bp
+from app.routes.settings import settings_bp
+
+from app.extensions import db,migrate
+
+from app import models
+
+
+
+
 
 def create_app():
     app = Flask(__name__)
 
-    @app.route("/")
-    def dashboard():
-        return render_template("dashboard.html")
+#注册蓝图部分
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(main_bp)
+    app.register_blueprint(resource_bp)
+    app.register_blueprint(article_bp)
+    app.register_blueprint(file_bp)
+    app.register_blueprint(repository_bp)
+    app.register_blueprint(favorite_bp)
+    app.register_blueprint(recycle_bin_bp)
+    app.register_blueprint(settings_bp)
+#加载配置
+    app.config.from_object(Config)
+    db.init_app(app)
+    migrate.init_app(app, db)
 
-    @app.route("/login")
-    def login():
-        return render_template("login.html")
-
-    @app.route("/register")
-    def register():
-        return render_template("register.html")
-
-    @app.route("/resources")
-    def resources():
-        return render_template("resources.html")
-    
-    @app.route("/articles")
-    def articles():
-        return render_template("articles.html")
-
-    @app.route("/files")
-    def files():
-        return render_template("files.html")
-
-    @app.route("/repositories")
-    def repositories():
-        return render_template("repositories.html")
-
-    @app.route("/favorites")
-    def favorites():
-        return render_template("favorites.html")
-
-    @app.route("/recycle-bin")
-    def recycle_bin():
-        return render_template("recycle_bin.html")
-
-    @app.route("/settings")
-    def settings():
-        return render_template("settings.html")
 
     return app

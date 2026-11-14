@@ -22,14 +22,14 @@
             </div>
 
         <nav class="sidebar-nav">
-            <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">工作台</a>
-            <a href="{{ url_for('repositories') }}" class="nav-item {% if request.endpoint == 'repositories' %}active{% endif %}">我的仓库</a>
-            <a href="{{ url_for('resources') }}" class="nav-item {% if request.endpoint == 'resources' %}active{% endif %}">资源管理</a>
-            <a href="{{ url_for('files') }}" class="nav-item {% if request.endpoint == 'files' %}active{% endif %}">文件管理</a>
-            <a href="{{ url_for('articles') }}" class="nav-item {% if request.endpoint == 'articles' %}active{% endif %}">文章管理</a>
-            <a href="{{ url_for('favorites') }}" class="nav-item {% if request.endpoint == 'favorites' %}active{% endif %}">收藏夹</a>
-            <a href="{{ url_for('recycle_bin') }}" class="nav-item {% if request.endpoint == 'recycle_bin' %}active{% endif %}">回收站</a>
-            <a href="{{ url_for('settings') }}" class="nav-item {% if request.endpoint == 'settings' %}active{% endif %}">个人设置</a>
+            <a href="{{ url_for('main.dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">工作台</a>
+            <a href="{{ url_for('repository.repositories') }}" class="nav-item {% if request.endpoint == 'repositories' %}active{% endif %}">我的仓库</a>
+            <a href="{{ url_for('resource.resources') }}" class="nav-item {% if request.endpoint == 'resources' %}active{% endif %}">资源管理</a>
+            <a href="{{ url_for('file.files') }}" class="nav-item {% if request.endpoint == 'files' %}active{% endif %}">文件管理</a>
+            <a href="{{ url_for('article.articles') }}" class="nav-item {% if request.endpoint == 'articles' %}active{% endif %}">文章管理</a>
+            <a href="{{ url_for('favorite.favorites') }}" class="nav-item {% if request.endpoint == 'favorites' %}active{% endif %}">收藏夹</a>
+            <a href="{{ url_for('recycle_bin.recycle_bin') }}" class="nav-item {% if request.endpoint == 'recycle_bin' %}active{% endif %}">回收站</a>
+            <a href="{{ url_for('settings.settings') }}" class="nav-item {% if request.endpoint == 'settings' %}active{% endif %}">个人设置</a>
         </nav>
         </aside>
 
