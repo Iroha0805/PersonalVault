@@ -112,23 +112,53 @@
 
     </section>
 
-    <!-- 账户操作 -->
-    <section class="settings-section danger-section">
+<!-- 账户操作 -->
+<section class="settings-section">
 
-        <div class="settings-section-header">
-            <h2>危险操作</h2>
-            <p>以下操作可能对账户和数据产生不可逆影响。</p>
+    <div class="settings-section-header">
+        <h2>账户操作</h2>
+        <p>管理当前登录状态或切换其他账户。</p>
+    </div>
+
+    <div class="settings-option">
+        <div>
+            <strong>退出登录</strong>
+            <p>退出当前账户并返回登录页面。</p>
         </div>
+        <a href="{{ url_for('auth.logout') }}" class="settings-button">
+            退出登录
+        </a>
+    </div>
 
-        <div class="settings-option">
-            <div>
-                <strong>注销账户</strong>
-                <p>永久注销账户并按照项目的数据清理规则处理关联数据。</p>
-            </div>
-            <button type="button" class="danger-button">注销账户</button>
+    <div class="settings-option">
+        <div>
+            <strong>切换账号</strong>
+            <p>退出当前账户，使用其他账号重新登录。</p>
         </div>
+        <a href="{{ url_for('auth.logout') }}" class="settings-button">
+            切换账号
+        </a>
+    </div>
 
-    </section>
+</section>
+
+<!-- 危险操作 -->
+<section class="settings-section danger-section">
+
+    <div class="settings-section-header">
+        <h2>危险操作</h2>
+        <p>以下操作可能对账户和数据产生不可逆影响。</p>
+    </div>
+
+    <div class="settings-option">
+        <div>
+            <strong>注销账户</strong>
+            <p>永久注销账户并按照项目的数据清理规则处理关联数据。</p>
+        </div>
+        <button type="button" class="danger-button">注销账户</button>
+    </div>
+
+</section>
 
 </div>
 
