@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 
@@ -13,25 +14,38 @@
 
     <div class="login-container">
 
-        <!-- 登录卡片 -->
         <div class="login-card">
 
-            <!-- 品牌区域 -->
             <div class="login-header">
                 <h1>Personal Vault</h1>
                 <p>登录你的个人数字资产管理平台</p>
             </div>
 
-            <!-- 登录表单 -->
-            <form class="login-form">
+            <!-- 展示登录结果 -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <p class="flash-message {{ category }}">{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- 登录表单通过 POST 请求提交 -->
+            <form
+                class="login-form"
+                method="POST"
+                action="{{ url_for('auth.login') }}"
+            >
 
                 <div class="form-group">
-                    <label for="username">用户名</label>
+                    <label for="login-identifier">用户名或邮箱</label>
                     <input
                         type="text"
-                        id="username"
-                        name="username"
-                        placeholder="请输入用户名"
+                        id="login-identifier"
+                        name="login_identifier"
+                        placeholder="请输入用户名或邮箱"
+                        value="{{ login_identifier or '' }}"
+                        required
                     >
                 </div>
 
@@ -42,6 +56,7 @@
                         id="password"
                         name="password"
                         placeholder="请输入密码"
+                        required
                     >
                 </div>
 
@@ -49,10 +64,9 @@
 
             </form>
 
-            <!-- 注册入口 -->
             <div class="login-footer">
                 <span>还没有账号？</span>
-                <a href="/register">立即注册</a>
+                <a href="{{ url_for('auth.register') }}">立即注册</a>
             </div>
 
         </div>

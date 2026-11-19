@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 
@@ -16,14 +17,24 @@
 
         <div class="login-card">
 
-            <!-- 品牌区域 -->
             <div class="login-header">
                 <h1>Personal Vault</h1>
                 <p>创建账号，开始管理你的数字资产</p>
             </div>
 
-            <!-- 注册表单 -->
-            <form class="login-form">
+            <!-- 展示后端传递的注册成功或失败消息 -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <p class="flash-message {{ category }}">{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- 注册表单通过 POST 请求提交给注册路由 -->
+            <form class="login-form"
+                  method="POST"
+                  action="{{ url_for('auth.register') }}">
 
                 <div class="form-group">
                     <label for="username">用户名</label>
@@ -32,6 +43,8 @@
                         id="username"
                         name="username"
                         placeholder="请输入用户名"
+                        value="{{ username or '' }}"
+                        required
                     >
                 </div>
 
@@ -42,6 +55,8 @@
                         id="email"
                         name="email"
                         placeholder="请输入邮箱"
+                        value="{{ email or '' }}"
+                        required
                     >
                 </div>
 
@@ -52,6 +67,7 @@
                         id="password"
                         name="password"
                         placeholder="请设置密码"
+                        required
                     >
                 </div>
 
@@ -60,8 +76,9 @@
                     <input
                         type="password"
                         id="confirm-password"
-                        name="confirm_password"
+                        name="confirmation"
                         placeholder="请再次输入密码"
+                        required
                     >
                 </div>
 
@@ -69,10 +86,9 @@
 
             </form>
 
-            <!-- 登录入口 -->
             <div class="login-footer">
                 <span>已有账号？</span>
-                <a href="/login">立即登录</a>
+                <a href="{{ url_for('auth.login') }}">立即登录</a>
             </div>
 
         </div>
@@ -80,5 +96,4 @@
     </div>
 
 </body>
-
 </html>
