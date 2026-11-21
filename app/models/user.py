@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from app.models.recycle_bin import RecycleBin
     from app.models.audit_log import AuditLog
     from app.models.storage_usage import StorageUsage
+    from app.models.user_session import UserSession
 
 
 class User(db.Model):
@@ -78,6 +79,11 @@ class User(db.Model):
         back_populates="user"
     )
 
+    # 一对多：用户登录会话
+    user_sessions: Mapped[list["UserSession"]] = relationship(
+        back_populates="user"
+    )
+
     # 一对多：登录日志
     login_logs: Mapped[list["LoginLog"]] = relationship(
         back_populates="user"
@@ -120,5 +126,10 @@ class User(db.Model):
 
     # 一对一：存储空间统计
     storage_usage: Mapped["StorageUsage | None"] = relationship(
+        back_populates="user"
+    )
+
+    # 一对多：用户登录会话
+    user_sessions: Mapped[list["UserSession"]] = relationship(
         back_populates="user"
     )

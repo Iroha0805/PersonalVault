@@ -2,7 +2,14 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import String, ForeignKey, DateTime, Index, func
+from sqlalchemy import (
+    String,
+    ForeignKey,
+    DateTime,
+    Index,
+    UniqueConstraint,
+    func
+)
 from sqlalchemy.dialects.mysql import BIGINT, TINYINT
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -18,9 +25,18 @@ if TYPE_CHECKING:
 class Repository(db.Model):
     __tablename__ = "repositories"
 
-    # 普通索引：加快根据用户 ID 查询仓库
+    # 普通索引和联合唯一约束
     __table_args__ = (
+        # 根据用户 ID 查询仓库
         Index("idx_repositories_user_id", "user_id"),
+
+        # 同一个用户不能创建同名仓库
+        # 不同用户可以拥有同名仓库
+        UniqueConstraint(
+            "user_id",
+            "name",
+            name="uq_repositories_user_name"
+        ),
     )
 
     # 主键 ID
@@ -30,7 +46,7 @@ class Repository(db.Model):
         autoincrement=True
     )
 
-    # 所属用户 ID，关联 users 表
+    # 所属用户 ID
     user_id: Mapped[int] = mapped_column(
         BIGINT(unsigned=True),
         ForeignKey("users.id"),
@@ -56,14 +72,14 @@ class Repository(db.Model):
         server_default="1"
     )
 
-    # 创建时间，由数据库自动生成
+    # 创建时间
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         nullable=False,
         server_default=func.current_timestamp()
     )
 
-    # 更新时间，插入时由数据库生成，更新时由 SQLAlchemy 更新
+    # 更新时间
     updated_at: Mapped[datetime] = mapped_column(
         DateTime,
         nullable=False,
@@ -71,22 +87,22 @@ class Repository(db.Model):
         onupdate=func.current_timestamp()
     )
 
-    # 多个仓库可以属于同一个用户
+    # 用户与仓库：多对一
     user: Mapped["User"] = relationship(
         back_populates="repositories"
     )
 
-    # 一个仓库可以包含多个文件夹
+    # 仓库与文件夹：一对多
     folders: Mapped[list["Folder"]] = relationship(
         back_populates="repository"
     )
 
-    # 一个仓库可以包含多篇文章
+    # 仓库与文章：一对多
     articles: Mapped[list["Article"]] = relationship(
         back_populates="repository"
     )
 
-    # 一个仓库可以包含多个文件
+    # 仓库与文件：一对多
     files: Mapped[list["File"]] = relationship(
         back_populates="repository"
     )

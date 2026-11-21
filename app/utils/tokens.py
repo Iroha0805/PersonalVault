@@ -1,4 +1,4 @@
-
+import hashlib
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -7,26 +7,27 @@ import jwt
 from flask import current_app
 
 
-def generate_access_token(user_id):
+def generate_access_token(user_id, session_id):
     """生成 JWT 访问令牌"""
 
-    # 获取当前 UTC 时间
+    # 1. 获取当前 UTC 时间
     now = datetime.now(timezone.utc)
 
-    # 计算访问令牌过期时间
+    # 2. 计算访问令牌过期时间
     expires_at = now + timedelta(
         minutes=current_app.config["ACCESS_TOKEN_EXPIRES_MINUTES"]
     )
 
-    # 构造 JWT 载荷
+    # 3. 构造 JWT 载荷
     payload = {
         "sub": str(user_id),
+        "session_id": session_id,
         "type": "access",
         "iat": now,
         "exp": expires_at
     }
 
-    # 使用密钥签名，生成 JWT
+    # 4. 使用密钥签名，生成 JWT
     token = jwt.encode(
         payload,
         current_app.config["JWT_SECRET_KEY"],
@@ -47,8 +48,6 @@ def generate_refresh_token():
 
 def hash_refresh_token(token):
     """计算刷新令牌的 SHA-256 摘要"""
-
-    import hashlib
 
     # 将刷新令牌转换为 SHA-256 摘要，供数据库保存
     return hashlib.sha256(token.encode("utf-8")).hexdigest()

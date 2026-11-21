@@ -1,11 +1,18 @@
+from datetime import datetime, timezone
+
+import jwt
 
 from flask import current_app
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 
 from app.extensions import db
 from app.models.user import User
+from app.models.user_session import UserSession
+from app.models.refresh_token import RefreshToken
+from app.models.login_log import LoginLog
+
 from app.utils.validators import (
     validate_username,
     validate_email,
@@ -14,22 +21,12 @@ from app.utils.validators import (
     normalize_email
 )
 
-from werkzeug.security import check_password_hash
-
-from sqlalchemy.exc import SQLAlchemyError
-
-from app.models.refresh_token import RefreshToken
-
 from app.utils.tokens import (
     generate_access_token,
     generate_refresh_token,
     hash_refresh_token,
     get_refresh_token_expiration
 )
-
-from app.models.login_log import LoginLog
-
-from datetime import datetime, timezone
 
 
 def register_user(username, email, password, confirmation):
@@ -65,7 +62,7 @@ def register_user(username, email, password, confirmation):
     if not is_valid:
         return False, message, None
 
-    # 6. 检查用户名是否已经存在，只查询用户 ID
+    # 6. 检查用户名是否已经存在
     existing_username = db.session.scalar(
         select(User.id).where(User.username == username)
     )
@@ -73,7 +70,7 @@ def register_user(username, email, password, confirmation):
     if existing_username is not None:
         return False, "用户名已经被注册", None
 
-    # 7. 检查邮箱是否已经存在，只查询用户 ID
+    # 7. 检查邮箱是否已经存在
     existing_email = db.session.scalar(
         select(User.id).where(User.email == email)
     )
@@ -97,10 +94,9 @@ def register_user(username, email, password, confirmation):
         db.session.commit()
 
     except IntegrityError:
-        # 唯一约束冲突时回滚，防止重复数据写入
         db.session.rollback()
 
-        # 回滚后重新检查，确定具体是哪项数据重复
+        # 重新检查具体是哪项数据重复
         existing_username = db.session.scalar(
             select(User.id).where(User.username == username)
         )
@@ -115,20 +111,20 @@ def register_user(username, email, password, confirmation):
         if existing_email is not None:
             return False, "邮箱已经被注册", None
 
-        # 如果不是用户名或邮箱重复，则属于其他完整性约束错误
-        current_app.logger.exception("注册时发生数据库完整性约束错误")
+        current_app.logger.exception(
+            "注册时发生数据库完整性约束错误"
+        )
+
         return False, "注册信息不符合数据库要求，请检查后重试", None
 
     except SQLAlchemyError:
-        # 其他数据库异常也必须回滚
         db.session.rollback()
 
-        # 记录真实异常，不能把数据库内部错误直接暴露给用户
         current_app.logger.exception("注册时发生数据库错误")
+
         return False, "注册暂时失败，请稍后重试", None
 
     return True, "注册成功", user
-
 
 
 def authenticate_user(
@@ -139,11 +135,11 @@ def authenticate_user(
 ):
     """验证用户登录凭证并记录登录结果"""
 
-    # 统一处理登录标识，避免前后空格影响查询
+    # 1. 统一处理登录标识
     if isinstance(login_identifier, str):
         login_identifier = login_identifier.strip()
 
-    # 检查必要参数
+    # 2. 检查必要参数
     if (
         not isinstance(login_identifier, str)
         or not login_identifier
@@ -158,9 +154,10 @@ def authenticate_user(
             login_status=2,
             failure_reason="invalid_request"
         )
+
         return False, "请输入用户名或邮箱以及密码", None
 
-    # 根据用户名或邮箱查询用户
+    # 3. 根据用户名或邮箱查询用户
     user = db.session.scalar(
         select(User).where(
             (User.username == login_identifier)
@@ -168,7 +165,7 @@ def authenticate_user(
         )
     )
 
-    # 用户不存在
+    # 4. 用户不存在
     if user is None:
         record_login_log(
             user_id=None,
@@ -178,9 +175,10 @@ def authenticate_user(
             login_status=2,
             failure_reason="invalid_credentials"
         )
+
         return False, "用户名或密码错误", None
 
-    # 验证密码
+    # 5. 验证密码
     if not check_password_hash(user.password_hash, password):
         record_login_log(
             user_id=user.id,
@@ -190,9 +188,10 @@ def authenticate_user(
             login_status=2,
             failure_reason="invalid_credentials"
         )
+
         return False, "用户名或密码错误", None
 
-    # 检查账户状态
+    # 6. 检查账户状态
     if user.status != 1:
         record_login_log(
             user_id=user.id,
@@ -202,9 +201,10 @@ def authenticate_user(
             login_status=2,
             failure_reason="account_disabled"
         )
+
         return False, "当前账户已被禁用，无法登录", None
 
-    # 登录成功，记录成功日志
+    # 7. 登录成功，记录登录日志
     record_login_log(
         user_id=user.id,
         login_identifier=login_identifier,
@@ -215,10 +215,11 @@ def authenticate_user(
 
     return True, "登录验证成功", user
 
-def _add_refresh_token(user_id):
+
+def _add_refresh_token(user_session):
     """生成刷新令牌并添加到当前数据库事务"""
 
-    # 1. 生成原始刷新令牌
+    # 1. 生成原始 Refresh Token
     raw_token = generate_refresh_token()
 
     # 2. 计算令牌摘要
@@ -228,88 +229,135 @@ def _add_refresh_token(user_id):
     expires_at = get_refresh_token_expiration()
 
     # 4. 创建数据库记录
+    # user_id 直接从 Session 获取，避免传入不一致的用户 ID
     refresh_token = RefreshToken(
-        user_id=user_id,
+        user_id=user_session.user_id,
+        session_id=user_session.id,
         token_hash=token_hash,
         expires_at=expires_at
     )
 
-    # 5. 添加到当前数据库会话，但不提交
+    # 5. 添加到当前数据库事务，不提交
     db.session.add(refresh_token)
 
     return raw_token
 
 
+def issue_tokens(user, user_session):
+    """为用户的指定 Session 签发认证令牌"""
 
-def create_refresh_token(user_id):
-    """生成并保存刷新令牌"""
+    # 1. 确认 Session 属于当前用户
+    if user_session.user_id != user.id:
+        raise ValueError("用户与登录会话不匹配")
 
-    try:
-        raw_token = _add_refresh_token(user_id)
+    # 2. 生成绑定 Session ID 的 Access Token
+    access_token = generate_access_token(
+        user.id,
+        user_session.id
+    )
 
-        db.session.commit()
+    # 3. 生成绑定当前 Session 的 Refresh Token
+    refresh_token = _add_refresh_token(user_session)
 
-    except SQLAlchemyError:
-        db.session.rollback()
-        raise
-
-    return raw_token
-
-
-def issue_tokens(user):
-    """为已通过身份验证的用户签发认证令牌"""
-
-    # 1. 生成短期访问令牌
-    access_token = generate_access_token(user.id)
-
-    # 2. 生成并保存长期刷新令牌
-    # create_refresh_token 内部会将令牌摘要保存到数据库
-    refresh_token = create_refresh_token(user.id)
-
-    # 3. 将两种令牌交给调用方
+    # 4. 返回令牌
+    # 注意：这里不 commit，由调用方统一控制事务
     return {
         "access_token": access_token,
         "refresh_token": refresh_token
     }
 
+
 def refresh_auth_tokens(raw_token):
-    """验证旧刷新令牌，并轮换签发新令牌"""
+    """验证旧 Refresh Token，并在原 Session 下轮换令牌"""
 
     # 1. 检查请求参数
     if not isinstance(raw_token, str) or not raw_token:
         return False, "刷新令牌格式错误", None
 
-    # 2. 计算原始令牌的 SHA-256 摘要
+    # 2. 计算原始令牌摘要
     token_hash = hash_refresh_token(raw_token)
 
-    # 3. 获取当前 UTC 时间
     now = datetime.now(timezone.utc).replace(tzinfo=None)
 
     try:
-        # 4. 查询令牌记录，并对记录加行锁
-        refresh_token = db.session.scalar(
-            select(RefreshToken)
-            .where(RefreshToken.token_hash == token_hash)
+        # 3. 先查询令牌对应的用户和 Session ID
+        # 此处暂时不加锁，只用于确定后续加锁对象
+        token_info = db.session.execute(
+            select(
+                RefreshToken.user_id,
+                RefreshToken.session_id
+            ).where(
+                RefreshToken.token_hash == token_hash
+            )
+        ).first()
+
+        if token_info is None:
+            db.session.rollback()
+            return False, "刷新令牌无效", None
+
+        user_id, session_id = token_info
+
+        # 4. 按照 User → UserSession → RefreshToken 的顺序加锁
+
+        # 先锁定用户
+        user = db.session.scalar(
+            select(User)
+            .where(User.id == user_id)
             .with_for_update()
         )
 
-        # 5. 检查令牌是否存在
+        if user is None:
+            db.session.rollback()
+            return False, "用户不存在", None
+
+        # 再锁定 Session，并确认属于当前用户
+        user_session = db.session.scalar(
+            select(UserSession)
+            .where(
+                UserSession.id == session_id,
+                UserSession.user_id == user_id
+            )
+            .with_for_update()
+        )
+
+        if user_session is None:
+            db.session.rollback()
+            return False, "登录会话不存在", None
+
+        # 最后锁定 Refresh Token
+        refresh_token = db.session.scalar(
+            select(RefreshToken)
+            .where(
+                RefreshToken.token_hash == token_hash,
+                RefreshToken.user_id == user_id,
+                RefreshToken.session_id == session_id
+            )
+            .with_for_update()
+        )
+
         if refresh_token is None:
             db.session.rollback()
             return False, "刷新令牌无效", None
 
-        # 6. 检查令牌是否已经撤销
+        # 5. 检查 Refresh Token 是否已经撤销
         if refresh_token.revoked_at is not None:
             db.session.rollback()
             return False, "刷新令牌已经失效", None
 
-        # 7. 检查令牌是否过期
+        # 6. 检查 Refresh Token 是否过期
         if refresh_token.expires_at <= now:
             db.session.rollback()
             return False, "刷新令牌已经过期", None
 
-        # 8. 获取令牌所属用户
-        user = refresh_token.user
+        # 7. 检查 Session 是否已经撤销
+        if user_session.revoked_at is not None:
+            db.session.rollback()
+            return False, "登录会话已经失效", None
+
+        # 8. 检查 Session 是否过期
+        if user_session.expires_at <= now:
+            db.session.rollback()
+            return False, "登录会话已经过期", None
 
         # 9. 检查用户账户状态
         if user.status != 1:
@@ -319,11 +367,14 @@ def refresh_auth_tokens(raw_token):
         # 10. 撤销旧 Refresh Token
         refresh_token.revoked_at = now
 
-        # 11. 生成新的 Access Token
-        access_token = generate_access_token(user.id)
+        # 11. 在同一个 Session 下生成新的 Access Token
+        access_token = generate_access_token(
+            user.id,
+            user_session.id
+        )
 
-        # 12. 创建新的 Refresh Token
-        new_refresh_token = _add_refresh_token(user.id)
+        # 12. 在同一个 Session 下生成新的 Refresh Token
+        new_refresh_token = _add_refresh_token(user_session)
 
         # 13. 统一提交事务
         db.session.commit()
@@ -335,7 +386,6 @@ def refresh_auth_tokens(raw_token):
         }
 
     except SQLAlchemyError:
-        # 数据库操作失败，撤销整个事务
         db.session.rollback()
 
         current_app.logger.exception("刷新令牌时发生数据库错误")
@@ -352,10 +402,12 @@ def record_login_log(
 ):
     """记录用户登录日志"""
 
-    # 创建登录日志记录
+    # 1. 创建登录日志记录
     login_log = LoginLog(
         user_id=user_id,
-        login_identifier=login_identifier[:255] if login_identifier else None,
+        login_identifier=(
+            login_identifier[:255] if login_identifier else None
+        ),
         ip_address=ip_address[:45] if ip_address else None,
         user_agent=user_agent[:500] if user_agent else None,
         login_status=login_status,
@@ -363,72 +415,125 @@ def record_login_log(
     )
 
     try:
-        # 将日志对象加入当前数据库会话
+        # 2. 添加日志
         db.session.add(login_log)
 
-        # 提交事务，真正写入数据库
+        # 3. 提交日志事务
         db.session.commit()
 
         return True
 
     except SQLAlchemyError:
-        # 数据库操作失败，回滚未完成的事务
         db.session.rollback()
 
-        # 记录异常，方便后续排查
         current_app.logger.exception("写入登录日志失败")
 
         return False
 
-def revoke_refresh_token(raw_token):
-    """撤销指定的 Refresh Token"""
 
-    # ① 检查令牌格式
+def revoke_refresh_token(raw_token):
+    """通过 Refresh Token 撤销其所属的整个 Session"""
+
+    # 1. 检查令牌格式
     if not isinstance(raw_token, str) or not raw_token:
         return False, "刷新令牌格式错误"
 
-    # ② 将原始令牌计算为 SHA-256 摘要
+    # 2. 计算原始令牌摘要
     token_hash = hash_refresh_token(raw_token)
 
-    # ③ 获取当前 UTC 时间，并去除时区信息
     now = datetime.now(timezone.utc).replace(tzinfo=None)
 
     try:
-        # ④ 根据摘要查询令牌记录，并锁定该记录
-        refresh_token = db.session.scalar(
-            select(RefreshToken)
-            .where(RefreshToken.token_hash == token_hash)
+        # 3. 先查询令牌对应的用户和 Session ID
+        token_info = db.session.execute(
+            select(
+                RefreshToken.user_id,
+                RefreshToken.session_id
+            ).where(
+                RefreshToken.token_hash == token_hash
+            )
+        ).first()
+
+        if token_info is None:
+            db.session.rollback()
+            return False, "刷新令牌无效"
+
+        user_id, session_id = token_info
+
+        # 4. 按照 User → UserSession → RefreshToken 的顺序加锁
+
+        user = db.session.scalar(
+            select(User)
+            .where(User.id == user_id)
             .with_for_update()
         )
 
-        # ⑤ 判断令牌是否存在
+        if user is None:
+            db.session.rollback()
+            return False, "用户不存在"
+
+        user_session = db.session.scalar(
+            select(UserSession)
+            .where(
+                UserSession.id == session_id,
+                UserSession.user_id == user_id
+            )
+            .with_for_update()
+        )
+
+        if user_session is None:
+            db.session.rollback()
+            return False, "登录会话不存在"
+
+        refresh_token = db.session.scalar(
+            select(RefreshToken)
+            .where(
+                RefreshToken.token_hash == token_hash,
+                RefreshToken.user_id == user_id,
+                RefreshToken.session_id == session_id
+            )
+            .with_for_update()
+        )
+
         if refresh_token is None:
             db.session.rollback()
             return False, "刷新令牌无效"
 
-        # ⑥ 判断令牌是否已经撤销
+        # 5. 已经撤销的令牌不能再次用于退出
         if refresh_token.revoked_at is not None:
             db.session.rollback()
             return False, "刷新令牌已经失效"
 
-        # ⑦ 判断令牌是否已经过期
-        if refresh_token.expires_at <= now:
-            db.session.rollback()
-            return False, "刷新令牌已经过期"
+        # 注意：退出登录不检查 Refresh Token 的自然过期时间。
+        # 只要它尚未撤销且仍能定位到 Session，就允许结束该 Session。
 
-        # ⑧ 标记令牌为已撤销
-        refresh_token.revoked_at = now
+        # 6. 撤销当前 Session 关联的全部 Refresh Token
+        db.session.execute(
+            update(RefreshToken)
+            .where(
+                RefreshToken.session_id == session_id,
+                RefreshToken.revoked_at.is_(None)
+            )
+            .values(revoked_at=now)
+        )
 
-        # ⑨ 提交数据库事务
+        # 7. 撤销整个 Session
+        db.session.execute(
+            update(UserSession)
+            .where(
+                UserSession.id == session_id,
+                UserSession.revoked_at.is_(None)
+            )
+            .values(revoked_at=now)
+        )
+
+        # 8. 统一提交
         db.session.commit()
 
         return True, "退出登录成功"
 
     except SQLAlchemyError:
         db.session.rollback()
-        current_app.logger.exception("撤销刷新令牌时发生数据库错误")
-        raise    
 
-
-
-
+        current_app.logger.exception("撤销登录会话时发生数据库错误")
+        raise

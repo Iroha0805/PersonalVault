@@ -8,7 +8,7 @@
     <title>{% block title %}Personal Vault{% endblock %}</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
-    {% block extra_css %}{% endblock%}
+    {% block extra_css %}{% endblock %}
 </head>
 
 <body>
@@ -17,20 +17,55 @@
 
         <!-- 左侧导航栏 -->
         <aside class="sidebar">
+
             <div class="logo">
                 <h2>Personal Vault</h2>
             </div>
 
-        <nav class="sidebar-nav">
-            <a href="{{ url_for('main.dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">工作台</a>
-            <a href="{{ url_for('repository.repositories') }}" class="nav-item {% if request.endpoint == 'repositories' %}active{% endif %}">我的仓库</a>
-            <a href="{{ url_for('resource.resources') }}" class="nav-item {% if request.endpoint == 'resources' %}active{% endif %}">资源管理</a>
-            <a href="{{ url_for('file.files') }}" class="nav-item {% if request.endpoint == 'files' %}active{% endif %}">文件管理</a>
-            <a href="{{ url_for('article.articles') }}" class="nav-item {% if request.endpoint == 'articles' %}active{% endif %}">文章管理</a>
-            <a href="{{ url_for('favorite.favorites') }}" class="nav-item {% if request.endpoint == 'favorites' %}active{% endif %}">收藏夹</a>
-            <a href="{{ url_for('recycle_bin.recycle_bin') }}" class="nav-item {% if request.endpoint == 'recycle_bin' %}active{% endif %}">回收站</a>
-            <a href="{{ url_for('settings.settings') }}" class="nav-item {% if request.endpoint == 'settings' %}active{% endif %}">个人设置</a>
-        </nav>
+            <nav class="sidebar-nav">
+
+                <a href="{{ url_for('main.dashboard') }}"
+                   class="nav-item {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
+                    工作台
+                </a>
+
+                <a href="{{ url_for('repository.repositories') }}"
+                   class="nav-item {% if request.endpoint == 'repository.repositories' %}active{% endif %}">
+                    我的仓库
+                </a>
+
+                <a href="{{ url_for('resource.resources') }}"
+                   class="nav-item {% if request.endpoint == 'resource.resources' %}active{% endif %}">
+                    资源管理
+                </a>
+
+                <a href="{{ url_for('file.files') }}"
+                   class="nav-item {% if request.endpoint == 'file.files' %}active{% endif %}">
+                    文件管理
+                </a>
+
+                <a href="{{ url_for('article.articles') }}"
+                   class="nav-item {% if request.endpoint == 'article.articles' %}active{% endif %}">
+                    文章管理
+                </a>
+
+                <a href="{{ url_for('favorite.favorites') }}"
+                   class="nav-item {% if request.endpoint == 'favorite.favorites' %}active{% endif %}">
+                    收藏夹
+                </a>
+
+                <a href="{{ url_for('recycle_bin.recycle_bin') }}"
+                   class="nav-item {% if request.endpoint == 'recycle_bin.recycle_bin' %}active{% endif %}">
+                    回收站
+                </a>
+
+                <a href="{{ url_for('settings.settings') }}"
+                   class="nav-item {% if request.endpoint == 'settings.settings' %}active{% endif %}">
+                    个人设置
+                </a>
+
+            </nav>
+
         </aside>
 
         <!-- 右侧页面区域 -->
@@ -38,20 +73,36 @@
 
             <!-- 顶部导航栏 -->
             <header class="header">
+
                 <div class="header-left">
                     <h3>{% block page_heading %}工作台{% endblock %}</h3>
                 </div>
 
                 <div class="header-right">
-                    <span>欢迎回来</span>
-                    <div class="user-avatar">I</div>
+
+                    <span>
+                        欢迎回来，{{ g.current_user.username }}
+                    </span>
+
+                    <div class="user-avatar">
+                        {{ g.current_user.username[0]|upper }}
+                    </div>
+
+                    <!-- 退出登录表单 -->
+                    <form method="POST" action="{{ url_for('auth.logout') }}">
+                        <button type="submit">退出登录</button>
+                    </form>
+
                 </div>
+
             </header>
 
             <!-- 页面主体内容 -->
             <main class="main-content">
+
                 {% block content %}
                 {% endblock %}
+
             </main>
 
         </div>

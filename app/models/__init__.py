@@ -15,3 +15,4 @@ from app.models.favorite import Favorite
 from app.models.recycle_bin import RecycleBin
 from app.models.audit_log import AuditLog
 from app.models.storage_usage import StorageUsage
+from app.models.user_session import UserSession

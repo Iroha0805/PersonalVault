@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -14,16 +13,19 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensions import db
 
+
 if TYPE_CHECKING:
     from app.models.user import User
+    from app.models.user_session import UserSession
 
 
 class RefreshToken(db.Model):
     __tablename__ = "refresh_tokens"
 
-    # 普通索引：加快按用户查询 Token 和按过期时间筛选 Token
+    # 普通索引：加快按用户、Session 和过期时间查询
     __table_args__ = (
         Index("idx_refresh_tokens_user_id", "user_id"),
+        Index("idx_refresh_tokens_session_id", "session_id"),
         Index("idx_refresh_tokens_expires_at", "expires_at"),
     )
 
@@ -38,6 +40,13 @@ class RefreshToken(db.Model):
     user_id: Mapped[int] = mapped_column(
         BIGINT(unsigned=True),
         ForeignKey("users.id"),
+        nullable=False
+    )
+
+    # 所属登录会话 ID，关联 user_sessions 表
+    session_id: Mapped[int] = mapped_column(
+        BIGINT(unsigned=True),
+        ForeignKey("user_sessions.id"),
         nullable=False
     )
 
@@ -69,5 +78,10 @@ class RefreshToken(db.Model):
 
     # 多个 RefreshToken 对应一个 User
     user: Mapped["User"] = relationship(
+        back_populates="refresh_tokens"
+    )
+
+    # 多个 RefreshToken 对应一个 UserSession
+    user_session: Mapped["UserSession"] = relationship(
         back_populates="refresh_tokens"
     )
