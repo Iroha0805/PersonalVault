@@ -22,6 +22,12 @@ if TYPE_CHECKING:
     from app.models.audit_log import AuditLog
     from app.models.storage_usage import StorageUsage
     from app.models.user_session import UserSession
+    from app.models.post import Post
+    from app.models.post_like import PostLike
+    from app.models.post_comment import PostComment
+    from app.models.post_comment_like import PostCommentLike
+    from app.models.post_favorite import PostFavorite
+    from app.models.post_view import PostView
 
 
 class User(db.Model):
@@ -94,6 +100,11 @@ class User(db.Model):
         back_populates="user"
     )
 
+    # 一对多：资源中心文章
+    posts: Mapped[list["Post"]] = relationship(
+        back_populates="user"
+    )
+
     # 一对多：标签
     tags: Mapped[list["Tag"]] = relationship(
         back_populates="user"
@@ -129,7 +140,27 @@ class User(db.Model):
         back_populates="user"
     )
 
-    # 一对多：用户登录会话
-    user_sessions: Mapped[list["UserSession"]] = relationship(
+        # 一对多：用户的文章点赞记录
+    post_likes: Mapped[list["PostLike"]] = relationship(
+        back_populates="user"
+    )
+
+        # 一对多：用户发布的评论
+    post_comments: Mapped[list["PostComment"]] = relationship(
+        back_populates="user"
+    )
+
+        # 一对多：用户对评论的点赞记录
+    comment_likes: Mapped[list["PostCommentLike"]] = relationship(
+        back_populates="user"
+    )
+
+        # 一对多：用户收藏的资源中心文章
+    post_favorites: Mapped[list["PostFavorite"]] = relationship(
+        back_populates="user"
+    )
+
+        # 一对多：用户浏览记录
+    post_views: Mapped[list["PostView"]] = relationship(
         back_populates="user"
     )

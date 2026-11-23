@@ -1,5 +1,12 @@
 
-from flask import Blueprint, render_template, request, jsonify, g
+from flask import (
+    Blueprint,
+    render_template,
+    request,
+    jsonify,
+    g,
+    abort
+)
 
 from app.utils.auth import token_required
 
@@ -11,6 +18,11 @@ from app.services.repository_service import (
     delete_repository
 )
 
+from app.services.folder_service import (
+    get_folder,
+    get_folder_breadcrumb
+)
+
 
 repository_bp = Blueprint("repository", __name__)
 
@@ -19,7 +31,7 @@ def success_response(data=None, message="操作成功", status=200):
     """统一成功响应"""
 
     return jsonify({
-        "code": 200,
+        "code": status,
         "data": data,
         "message": message
     }), status
@@ -51,13 +63,89 @@ def repository_to_dict(repository):
 
 # =========================
 # 仓库网页
-# GET /repositories
-# 使用自定义 Cookie + 数据库 Session 认证
 # =========================
 
 @repository_bp.route("/repositories", methods=["GET"])
 def repositories():
+    """仓库列表页面"""
+
     return render_template("repositories.html")
+
+
+@repository_bp.route(
+    "/repositories/<int:repository_id>",
+    methods=["GET"]
+)
+def repository_page(repository_id):
+    """仓库根目录页面"""
+
+    # ① 从网页认证上下文获取当前用户
+    user_id = g.current_user.id
+
+    # ② 查询当前用户拥有的仓库
+    repository = get_repository(
+        user_id=user_id,
+        repository_id=repository_id
+    )
+
+    # ③ 仓库不存在或不属于当前用户，返回 404
+    if repository is None:
+        abort(404)
+
+    # ④ 使用统一的仓库浏览模板
+    # current_folder=None 表示当前处于仓库根目录
+    return render_template(
+        "repository_detail.html",
+        repository=repository,
+        current_folder=None
+    )
+
+
+@repository_bp.route(
+    "/repositories/<int:repository_id>/folders/<int:folder_id>",
+    methods=["GET"]
+)
+def folder_page(repository_id, folder_id):
+    """指定文件夹页面"""
+
+    # ① 获取当前用户 ID
+    user_id = g.current_user.id
+
+    # ② 验证仓库归属
+    repository = get_repository(
+        user_id=user_id,
+        repository_id=repository_id
+    )
+
+    if repository is None:
+        abort(404)
+
+    # ③ 查询当前文件夹
+    folder = get_folder(
+        user_id=user_id,
+        folder_id=folder_id
+    )
+
+    if folder is None or folder.repository_id != repository_id:
+        abort(404)
+
+    # ④ 获取完整目录路径
+    breadcrumb = get_folder_breadcrumb(
+        user_id=user_id,
+        repository_id=repository_id,
+        folder_id=folder_id
+    )
+
+    if breadcrumb is None:
+        abort(404)
+
+    # ⑤ 将路径传递给模板
+    return render_template(
+        "repository_detail.html",
+        repository=repository,
+        current_folder=folder,
+        breadcrumb=breadcrumb
+    )
 
 
 # =========================
@@ -69,14 +157,10 @@ def repositories():
 @token_required
 def list_repositories():
 
-    # ① token_required 已经完成身份认证
-    # 直接从请求上下文获取当前用户
     user_id = g.current_user.id
 
-    # ② 查询当前用户自己的仓库
     repositories = get_user_repositories(user_id)
 
-    # ③ 转换为 JSON 数据
     data = [
         repository_to_dict(repository)
         for repository in repositories
@@ -94,21 +178,17 @@ def list_repositories():
 @token_required
 def add_repository():
 
-    # ① 获取当前登录用户
     user_id = g.current_user.id
 
-    # ② 获取前端 JSON 数据
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
         return error_response(400, "请求数据格式错误")
 
-    # ③ 获取仓库名称和描述
     name = data.get("name")
     description = data.get("description")
 
     try:
-        # ④ 调用业务服务创建仓库
         repository = create_repository(
             user_id=user_id,
             name=name,
@@ -137,10 +217,8 @@ def add_repository():
 @token_required
 def repository_detail(repository_id):
 
-    # ① 获取当前登录用户
     user_id = g.current_user.id
 
-    # ② 只查询当前用户拥有的仓库
     repository = get_repository(
         user_id=user_id,
         repository_id=repository_id
@@ -167,23 +245,19 @@ def repository_detail(repository_id):
 @token_required
 def edit_repository(repository_id):
 
-    # ① 获取当前登录用户
     user_id = g.current_user.id
 
-    # ② 获取前端 JSON 数据
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
         return error_response(400, "请求数据格式错误")
 
-    # ③ 只允许修改名称和描述
     allowed_fields = {"name", "description"}
 
     if not data or not set(data.keys()).issubset(allowed_fields):
         return error_response(400, "请求参数不正确")
 
     try:
-        # ④ 调用业务服务修改仓库
         repository = update_repository(
             user_id=user_id,
             repository_id=repository_id,
@@ -214,10 +288,8 @@ def edit_repository(repository_id):
 @token_required
 def remove_repository(repository_id):
 
-    # ① 获取当前登录用户
     user_id = g.current_user.id
 
-    # ② 调用业务服务删除仓库
     deleted = delete_repository(
         user_id=user_id,
         repository_id=repository_id

@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}仓库管理 - Personal Vault{% endblock %}
@@ -15,8 +16,8 @@
     <!-- 页面顶部 -->
     <header class="repositories-header">
         <div class="repositories-info">
-            <h1>仓库管理</h1>
-            <p>创建和管理你的个人内容仓库。</p>
+            <h1>我的仓库</h1>
+            <p>管理你的个人文件、文章和其他资源。</p>
         </div>
 
         <button type="button" class="create-repository-button">
@@ -26,78 +27,160 @@
 
     <!-- 仓库统计 -->
     <section class="repository-overview">
+
         <div class="overview-card">
             <span>仓库总数</span>
-            <h2>3</h2>
+            <h2 id="repository-total">0</h2>
         </div>
 
         <div class="overview-card">
-            <span>文章总数</span>
-            <h2>12</h2>
+            <span>存储空间</span>
+            <h2>暂未统计</h2>
         </div>
 
         <div class="overview-card">
-            <span>文件总数</span>
-            <h2>28</h2>
+            <span>资源总数</span>
+            <h2>暂未统计</h2>
         </div>
+
     </section>
 
     <!-- 仓库列表 -->
     <section class="repositories-content">
 
         <div class="repositories-list-header">
-            <h2>我的仓库</h2>
-            <span>共 3 个仓库</span>
+            <h2>仓库列表</h2>
+            <span id="repository-list-count">共 0 个仓库</span>
         </div>
 
         <div class="repositories-list">
-
-            <div class="repository-item">
-                <div class="repository-info">
-                    <h3>个人学习仓库</h3>
-                    <p>用于整理日常学习笔记和技术知识。</p>
-                </div>
-
-                <div class="repository-meta">
-                    <span>文章 5 篇</span>
-                    <span>文件 8 个</span>
-                    <span class="repository-visibility">私密</span>
-                    <button type="button">管理</button>
-                </div>
-            </div>
-
-            <div class="repository-item">
-                <div class="repository-info">
-                    <h3>技术笔记仓库</h3>
-                    <p>记录 Python、Flask、Docker 等技术内容。</p>
-                </div>
-
-                <div class="repository-meta">
-                    <span>文章 4 篇</span>
-                    <span>文件 12 个</span>
-                    <span class="repository-visibility public">公开</span>
-                    <button type="button">管理</button>
-                </div>
-            </div>
-
-            <div class="repository-item">
-                <div class="repository-info">
-                    <h3>项目资料仓库</h3>
-                    <p>保存项目文档、架构设计和开发资料。</p>
-                </div>
-
-                <div class="repository-meta">
-                    <span>文章 3 篇</span>
-                    <span>文件 8 个</span>
-                    <span class="repository-visibility">私密</span>
-                    <button type="button">管理</button>
-                </div>
-            </div>
-
+            <p>正在加载仓库...</p>
         </div>
 
     </section>
 
+    <!-- 创建 / 编辑仓库弹窗 -->
+    <dialog id="repository-dialog" class="app-dialog">
+
+        <form id="repository-form">
+
+            <div class="dialog-header">
+                <h2 id="repository-dialog-title">创建仓库</h2>
+
+                <button
+                    type="button"
+                    class="dialog-close-button"
+                    data-close-dialog
+                    aria-label="关闭"
+                >
+                    ×
+                </button>
+            </div>
+
+            <div class="dialog-body">
+
+                <label for="repository-name">仓库名称</label>
+
+                <input
+                    type="text"
+                    id="repository-name"
+                    name="name"
+                    maxlength="100"
+                    required
+                    placeholder="请输入仓库名称"
+                >
+
+                <label for="repository-description">仓库描述</label>
+
+                <textarea
+                    id="repository-description"
+                    name="description"
+                    rows="4"
+                    maxlength="500"
+                    placeholder="请输入仓库描述（可以留空）"
+                ></textarea>
+
+            </div>
+
+            <div class="dialog-actions">
+
+                <button
+                    type="button"
+                    class="dialog-cancel-button"
+                    data-close-dialog
+                >
+                    取消
+                </button>
+
+                <button
+                    type="submit"
+                    id="repository-submit-button"
+                    class="dialog-submit-button"
+                >
+                    保存
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- 删除仓库弹窗 -->
+    <dialog id="delete-repository-dialog" class="app-dialog">
+
+        <div class="dialog-header">
+            <h2>删除仓库</h2>
+
+            <button
+                type="button"
+                class="dialog-close-button"
+                data-close-dialog
+                aria-label="关闭"
+            >
+                ×
+            </button>
+        </div>
+
+        <div class="dialog-body">
+
+            <p id="delete-repository-message">
+                确定删除这个仓库吗？
+            </p>
+
+            <p class="dialog-warning">
+                只有完全为空的仓库才能删除。
+            </p>
+
+        </div>
+
+        <div class="dialog-actions">
+
+            <button
+                type="button"
+                class="dialog-cancel-button"
+                data-close-dialog
+            >
+                取消
+            </button>
+
+            <button
+                type="button"
+                id="confirm-delete-button"
+                class="dialog-submit-button dialog-danger-button"
+            >
+                确认删除
+            </button>
+
+        </div>
+
+    </dialog>
+
 </div>
 
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/repositories.js') }}"></script>
 {% endblock %}

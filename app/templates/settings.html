@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}个人设置 - Personal Vault{% endblock %}
@@ -12,7 +13,6 @@
 
 <div class="settings-container">
 
-    <!-- 页面介绍 -->
     <header class="settings-header">
         <div>
             <h1>个人设置</h1>
@@ -30,13 +30,42 @@
 
         <div class="settings-form">
 
+            <!-- 个人头像 -->
             <div class="settings-avatar">
-                <div class="avatar-preview">I</div>
+
+                <div class="avatar-preview" id="avatar-preview">
+                    <span id="avatar-placeholder">I</span>
+
+                    <img
+                        id="avatar-image"
+                        src="{{ url_for('settings.get_current_user_avatar') }}"
+                        alt="个人头像"
+                        hidden
+                    >
+                </div>
+
                 <div>
                     <strong>个人头像</strong>
-                    <p>设置你的账户头像。</p>
-                    <button type="button">更换头像</button>
+                    <p>支持 JPEG、PNG、WEBP 格式，可自由裁剪头像区域。</p>
+
+                    <input
+                        type="file"
+                        id="avatar-file"
+                        accept="image/jpeg,image/png,image/webp"
+                        hidden
+                    >
+
+                    <button type="button" id="change-avatar">
+                        更换头像
+                    </button>
+
+                    <p
+                        id="avatar-message"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
                 </div>
+
             </div>
 
             <div class="settings-field">
@@ -51,8 +80,11 @@
 
             <div class="settings-field">
                 <label for="description">个人简介</label>
-                <textarea id="description" rows="3"
-                    placeholder="介绍一下你自己..."></textarea>
+                <textarea
+                    id="description"
+                    rows="3"
+                    placeholder="介绍一下你自己..."
+                ></textarea>
             </div>
 
             <div class="settings-actions">
@@ -76,15 +108,122 @@
                 <strong>修改密码</strong>
                 <p>定期修改密码有助于保护账户安全。</p>
             </div>
-            <button type="button">修改密码</button>
+
+            <button type="button" id="toggle-password-form">
+                修改密码
+            </button>
         </div>
+
+        <form id="password-form" class="settings-form" hidden>
+
+            <div class="settings-field">
+                <label for="current-password">当前密码</label>
+                <input
+                    type="password"
+                    id="current-password"
+                    name="current_password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <div class="settings-field">
+                <label for="new-password">新密码</label>
+                <input
+                    type="password"
+                    id="new-password"
+                    name="new_password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    maxlength="64"
+                    required
+                >
+                <small>密码长度为 8 至 64 位，必须同时包含英文字母和数字。</small>
+            </div>
+
+            <div class="settings-field">
+                <label for="confirmation">确认新密码</label>
+                <input
+                    type="password"
+                    id="confirmation"
+                    name="confirmation"
+                    autocomplete="new-password"
+                    minlength="8"
+                    maxlength="64"
+                    required
+                >
+            </div>
+
+            <p id="password-message" role="status" aria-live="polite"></p>
+
+            <div class="settings-actions">
+                <button type="submit" class="save-button" id="submit-password">
+                    确认修改
+                </button>
+
+                <button
+                    type="button"
+                    id="cancel-password"
+                    class="settings-button"
+                >
+                    取消
+                </button>
+            </div>
+
+        </form>
 
         <div class="settings-option">
             <div>
                 <strong>登录记录</strong>
                 <p>查看近期账户登录情况。</p>
             </div>
-            <button type="button">查看记录</button>
+
+            <button type="button" id="toggle-login-logs">
+                查看记录
+            </button>
+        </div>
+
+        <div id="login-logs-panel" class="login-logs-panel" hidden>
+
+            <div class="login-logs-header">
+                <div>
+                    <strong>账户登录记录</strong>
+                    <p>展示最近的登录成功和失败记录。</p>
+                </div>
+
+                <button type="button" id="refresh-login-logs">
+                    刷新
+                </button>
+            </div>
+
+            <p
+                id="login-logs-message"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+            <div id="login-logs-list" class="login-logs-list"></div>
+
+            <div class="login-logs-pagination">
+                <button
+                    type="button"
+                    id="previous-login-logs"
+                    disabled
+                >
+                    上一页
+                </button>
+
+                <span id="login-logs-page">第 1 页</span>
+
+                <button
+                    type="button"
+                    id="next-login-logs"
+                    disabled
+                >
+                    下一页
+                </button>
+            </div>
+
         </div>
 
     </section>
@@ -112,54 +251,869 @@
 
     </section>
 
-<!-- 账户操作 -->
-<section class="settings-section">
+    <!-- 账户操作 -->
+    <section class="settings-section">
 
-    <div class="settings-section-header">
-        <h2>账户操作</h2>
-        <p>管理当前登录状态或切换其他账户。</p>
-    </div>
-
-    <div class="settings-option">
-        <div>
-            <strong>退出登录</strong>
-            <p>退出当前账户并返回登录页面。</p>
+        <div class="settings-section-header">
+            <h2>账户操作</h2>
+            <p>管理当前登录状态或切换其他账户。</p>
         </div>
-        <a href="{{ url_for('auth.logout') }}" class="settings-button">
-            退出登录
-        </a>
-    </div>
 
-    <div class="settings-option">
-        <div>
-            <strong>切换账号</strong>
-            <p>退出当前账户，使用其他账号重新登录。</p>
+        <div class="settings-option">
+            <div>
+                <strong>退出登录</strong>
+                <p>退出当前账户并返回登录页面。</p>
+            </div>
+
+            <form action="{{ url_for('auth.logout') }}" method="POST">
+                <button type="submit" class="settings-button">
+                    退出登录
+                </button>
+            </form>
         </div>
-        <a href="{{ url_for('auth.logout') }}" class="settings-button">
-            切换账号
-        </a>
-    </div>
 
-</section>
+        <div class="settings-option">
+            <div>
+                <strong>切换账号</strong>
+                <p>退出当前账户，使用其他账号重新登录。</p>
+            </div>
 
-<!-- 危险操作 -->
-<section class="settings-section danger-section">
-
-    <div class="settings-section-header">
-        <h2>危险操作</h2>
-        <p>以下操作可能对账户和数据产生不可逆影响。</p>
-    </div>
-
-    <div class="settings-option">
-        <div>
-            <strong>注销账户</strong>
-            <p>永久注销账户并按照项目的数据清理规则处理关联数据。</p>
+            <form action="{{ url_for('auth.logout') }}" method="POST">
+                <button type="submit" class="settings-button">
+                    切换账号
+                </button>
+            </form>
         </div>
-        <button type="button" class="danger-button">注销账户</button>
-    </div>
 
-</section>
+    </section>
+
+    <!-- 危险操作 -->
+    <section class="settings-section danger-section">
+
+        <div class="settings-section-header">
+            <h2>危险操作</h2>
+            <p>以下操作可能对账户和数据产生不可逆影响。</p>
+        </div>
+
+        <div class="settings-option">
+            <div>
+                <strong>注销账户</strong>
+                <p>永久注销账户并按照项目的数据清理规则处理关联数据。</p>
+            </div>
+
+            <button type="button" class="danger-button">
+                注销账户
+            </button>
+        </div>
+
+    </section>
 
 </div>
+
+<!-- 头像裁剪弹窗 -->
+<dialog id="avatar-crop-dialog" class="app-dialog avatar-crop-dialog">
+
+    <div class="avatar-crop-header dialog-header">
+        <h2>调整头像</h2>
+
+        <button
+            type="button"
+            id="close-avatar-crop"
+            aria-label="关闭"
+        >
+            ×
+        </button>
+    </div>
+
+    <div class="avatar-crop-body">
+
+        <p class="avatar-crop-tip">
+            拖动图片调整位置，使用滚轮或滑块调整缩放比例。
+        </p>
+
+        <div class="avatar-crop-stage" id="avatar-crop-stage">
+            <canvas
+                id="avatar-crop-canvas"
+                width="320"
+                height="320"
+            ></canvas>
+        </div>
+
+        <div class="avatar-zoom-control">
+            <label for="avatar-zoom">缩放</label>
+
+            <input
+                type="range"
+                id="avatar-zoom"
+                min="1"
+                max="3"
+                step="0.01"
+                value="1"
+            >
+        </div>
+
+        <p
+            id="avatar-crop-message"
+            role="status"
+            aria-live="polite"
+        ></p>
+
+    </div>
+
+    <div class="avatar-crop-actions">
+
+        <button
+            type="button"
+            id="cancel-avatar-crop"
+            class="settings-button"
+        >
+            取消
+        </button>
+
+        <button
+            type="button"
+            id="confirm-avatar-crop"
+            class="save-button"
+        >
+            确认裁剪并上传
+        </button>
+
+    </div>
+
+</dialog>
+
+
+<script>
+    // ==============================
+    // 一、修改密码功能
+    // ==============================
+
+    const togglePasswordForm = document.getElementById("toggle-password-form");
+    const passwordForm = document.getElementById("password-form");
+    const cancelPassword = document.getElementById("cancel-password");
+    const passwordMessage = document.getElementById("password-message");
+    const submitPassword = document.getElementById("submit-password");
+
+    togglePasswordForm.addEventListener("click", () => {
+        passwordForm.hidden = !passwordForm.hidden;
+        passwordMessage.textContent = "";
+
+        if (!passwordForm.hidden) {
+            document.getElementById("current-password").focus();
+        }
+    });
+
+    cancelPassword.addEventListener("click", () => {
+        passwordForm.reset();
+        passwordForm.hidden = true;
+        passwordMessage.textContent = "";
+    });
+
+    passwordForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        passwordMessage.textContent = "";
+        submitPassword.disabled = true;
+
+        try {
+            const tokenResponse = await fetch(
+                "{{ url_for('auth.get_web_access_token') }}",
+                {
+                    method: "POST",
+                    credentials: "same-origin"
+                }
+            );
+
+            const tokenResult = await tokenResponse.json();
+
+            if (!tokenResponse.ok) {
+                throw new Error(
+                    tokenResult.message || "获取访问令牌失败，请重新登录"
+                );
+            }
+
+            const accessToken = tokenResult.data.access_token;
+
+            const requestData = {
+                current_password: document.getElementById("current-password").value,
+                new_password: document.getElementById("new-password").value,
+                confirmation: document.getElementById("confirmation").value
+            };
+
+            const response = await fetch(
+                "{{ url_for('auth.change_password_api') }}",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${accessToken}`
+                    },
+                    body: JSON.stringify(requestData)
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "密码修改失败");
+            }
+
+            passwordForm.reset();
+            passwordMessage.textContent = result.message;
+
+            alert("密码修改成功，所有设备的登录状态已失效，请重新登录。");
+
+            window.location.href = "{{ url_for('auth.login') }}";
+
+        } catch (error) {
+            passwordMessage.textContent = error.message;
+
+        } finally {
+            submitPassword.disabled = false;
+        }
+    });
+
+
+    // ==============================
+    // 二、登录记录功能
+    // ==============================
+
+    const toggleLoginLogs = document.getElementById("toggle-login-logs");
+    const loginLogsPanel = document.getElementById("login-logs-panel");
+    const loginLogsMessage = document.getElementById("login-logs-message");
+    const loginLogsList = document.getElementById("login-logs-list");
+
+    const refreshLoginLogs = document.getElementById("refresh-login-logs");
+    const previousLoginLogs = document.getElementById("previous-login-logs");
+    const nextLoginLogs = document.getElementById("next-login-logs");
+    const loginLogsPage = document.getElementById("login-logs-page");
+
+    let currentLoginLogsPage = 1;
+    let totalLoginLogsPages = 0;
+    const loginLogsPageSize = 20;
+
+    function getLoginStatusText(status) {
+        return status === 1 ? "登录成功" : "登录失败";
+    }
+
+    function getLoginFailureReason(reason) {
+        const reasons = {
+            invalid_request: "登录参数无效",
+            invalid_credentials: "用户名或密码错误",
+            account_disabled: "账户已被禁用"
+        };
+
+        return reasons[reason] || reason || "无";
+    }
+
+    function getDeviceDescription(userAgent) {
+        if (!userAgent) {
+            return "未知设备";
+        }
+
+        const ua = userAgent.toLowerCase();
+
+        let device = "未知设备";
+        let browser = "未知浏览器";
+
+        if (/iphone|ipad|ipod/.test(ua)) {
+            device = "Apple 设备";
+        } else if (/android/.test(ua)) {
+            device = "Android 设备";
+        } else if (/windows/.test(ua)) {
+            device = "Windows 设备";
+        } else if (/macintosh|mac os/.test(ua)) {
+            device = "Mac 设备";
+        } else if (/linux/.test(ua)) {
+            device = "Linux 设备";
+        }
+
+        if (/edg\//.test(ua)) {
+            browser = "Edge";
+        } else if (/chrome\//.test(ua) && !/edg\//.test(ua)) {
+            browser = "Chrome";
+        } else if (/firefox\//.test(ua)) {
+            browser = "Firefox";
+        } else if (/safari\//.test(ua) && !/chrome\//.test(ua)) {
+            browser = "Safari";
+        }
+
+        return `${device} · ${browser}`;
+    }
+
+    function formatLoginTime(value) {
+        if (!value) {
+            return "未知时间";
+        }
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
+
+        return date.toLocaleString("zh-CN", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+    }
+
+    function createLoginLogItem(log) {
+        const item = document.createElement("article");
+        item.className = "login-log-item";
+
+        const main = document.createElement("div");
+        main.className = "login-log-main";
+
+        const status = document.createElement("strong");
+        status.className = log.login_status === 1
+            ? "login-log-status success"
+            : "login-log-status failure";
+        status.textContent = getLoginStatusText(log.login_status);
+
+        const time = document.createElement("span");
+        time.className = "login-log-time";
+        time.textContent = formatLoginTime(log.created_at);
+
+        main.append(status, time);
+
+        const details = document.createElement("div");
+        details.className = "login-log-details";
+
+        const ip = document.createElement("span");
+        ip.textContent = `IP：${log.ip_address || "未知"}`;
+
+        const device = document.createElement("span");
+        device.textContent = `设备：${getDeviceDescription(log.user_agent)}`;
+
+        details.append(ip, device);
+        item.append(main, details);
+
+        if (log.login_status !== 1) {
+            const reason = document.createElement("p");
+            reason.className = "login-log-reason";
+            reason.textContent = `失败原因：${getLoginFailureReason(log.failure_reason)}`;
+            item.appendChild(reason);
+        }
+
+        return item;
+    }
+
+    async function getLoginLogsAccessToken() {
+        const response = await fetch(
+            "{{ url_for('auth.get_web_access_token') }}",
+            {
+                method: "POST",
+                credentials: "same-origin"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || "登录状态已失效，请重新登录"
+            );
+        }
+
+        return result.data.access_token;
+    }
+
+    async function loadLoginLogs(page = 1) {
+        loginLogsMessage.textContent = "正在加载登录记录...";
+        loginLogsList.replaceChildren();
+
+        refreshLoginLogs.disabled = true;
+        previousLoginLogs.disabled = true;
+        nextLoginLogs.disabled = true;
+
+        try {
+            const accessToken = await getLoginLogsAccessToken();
+
+            const response = await fetch(
+                `{{ url_for('auth.get_login_logs_api') }}?page=${page}&page_size=${loginLogsPageSize}`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": `Bearer ${accessToken}`
+                    }
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "获取登录记录失败");
+            }
+
+            const data = result.data;
+            const items = data.items;
+
+            currentLoginLogsPage = data.pagination.page;
+            totalLoginLogsPages = data.pagination.total_pages;
+
+            loginLogsMessage.textContent = data.pagination.total > 0
+                ? `共 ${data.pagination.total} 条登录记录`
+                : "暂时没有登录记录";
+
+            for (const log of items) {
+                loginLogsList.appendChild(createLoginLogItem(log));
+            }
+
+            loginLogsPage.textContent = totalLoginLogsPages > 0
+                ? `第 ${currentLoginLogsPage} / ${totalLoginLogsPages} 页`
+                : "第 0 页";
+
+            previousLoginLogs.disabled = currentLoginLogsPage <= 1;
+            nextLoginLogs.disabled = (
+                totalLoginLogsPages === 0
+                || currentLoginLogsPage >= totalLoginLogsPages
+            );
+
+        } catch (error) {
+            loginLogsMessage.textContent = error.message;
+
+        } finally {
+            refreshLoginLogs.disabled = false;
+        }
+    }
+
+    toggleLoginLogs.addEventListener("click", () => {
+        loginLogsPanel.hidden = !loginLogsPanel.hidden;
+
+        if (!loginLogsPanel.hidden) {
+            loadLoginLogs(1);
+        }
+    });
+
+    refreshLoginLogs.addEventListener("click", () => {
+        loadLoginLogs(currentLoginLogsPage);
+    });
+
+    previousLoginLogs.addEventListener("click", () => {
+        if (currentLoginLogsPage > 1) {
+            loadLoginLogs(currentLoginLogsPage - 1);
+        }
+    });
+
+    nextLoginLogs.addEventListener("click", () => {
+        if (currentLoginLogsPage < totalLoginLogsPages) {
+            loadLoginLogs(currentLoginLogsPage + 1);
+        }
+    });
+
+
+    // ==============================
+    // 三、头像裁剪与上传
+    // ==============================
+
+    // 1. 获取页面元素
+    const avatarFile = document.getElementById("avatar-file");
+    const changeAvatar = document.getElementById("change-avatar");
+    const avatarImage = document.getElementById("avatar-image");
+    const avatarPlaceholder = document.getElementById("avatar-placeholder");
+    const avatarMessage = document.getElementById("avatar-message");
+
+    const avatarCropDialog = document.getElementById("avatar-crop-dialog");
+    const avatarCropHeader = document.querySelector(".avatar-crop-header");
+    const closeAvatarCrop = document.getElementById("close-avatar-crop");
+    const cancelAvatarCrop = document.getElementById("cancel-avatar-crop");
+    const confirmAvatarCrop = document.getElementById("confirm-avatar-crop");
+
+    const cropCanvas = document.getElementById("avatar-crop-canvas");
+    const cropContext = cropCanvas.getContext("2d");
+    const cropStage = document.getElementById("avatar-crop-stage");
+    const avatarZoom = document.getElementById("avatar-zoom");
+    const cropMessage = document.getElementById("avatar-crop-message");
+
+    // 2. 裁剪状态
+    const cropSize = cropCanvas.width;
+
+    let sourceImage = null;
+    let sourceImageUrl = null;
+
+    let imageScale = 1;
+    let minScale = 1;
+    let imageX = 0;
+    let imageY = 0;
+
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragImageX = 0;
+    let dragImageY = 0;
+    let isDragging = false;
+
+
+
+    // 3. 显示默认头像
+    function showAvatarPlaceholder() {
+        avatarImage.hidden = true;
+        avatarPlaceholder.hidden = false;
+    }
+
+    // 4. 加载服务器中保存的头像
+    function loadSavedAvatar() {
+        avatarImage.onload = () => {
+            avatarImage.hidden = false;
+            avatarPlaceholder.hidden = true;
+        };
+
+        avatarImage.onerror = () => {
+            showAvatarPlaceholder();
+        };
+
+        const avatarUrl = "{{ url_for('settings.get_current_user_avatar') }}";
+        avatarImage.src = `${avatarUrl}?t=${Date.now()}`;
+    }
+
+    // 5. 同步刷新页面上所有使用当前用户头像的图片
+    function refreshAllAvatars() {
+        const avatarUrl = "{{ url_for('settings.get_current_user_avatar') }}";
+        const newUrl = `${avatarUrl}?t=${Date.now()}`;
+
+        // 更新个人设置页面头像
+        avatarImage.src = newUrl;
+
+        // 更新右上角头像
+        const headerAvatar = document.querySelector(".user-avatar img");
+
+        if (headerAvatar) {
+            headerAvatar.style.display = "";
+            headerAvatar.hidden = false;
+
+            const fallback = headerAvatar.nextElementSibling;
+
+            if (fallback) {
+                fallback.hidden = true;
+            }
+
+            headerAvatar.src = newUrl;
+        }
+    }
+
+    // 6. 页面加载时读取已有头像
+    loadSavedAvatar();
+
+    // 7. 打开本地图片选择窗口
+    changeAvatar.addEventListener("click", () => {
+        avatarFile.click();
+    });
+
+    // 8. 将图片绘制到裁剪画布
+    function drawCropImage() {
+        if (!sourceImage) {
+            return;
+        }
+
+        cropContext.clearRect(0, 0, cropSize, cropSize);
+
+        const scaledWidth = sourceImage.width * imageScale;
+        const scaledHeight = sourceImage.height * imageScale;
+
+        cropContext.drawImage(
+            sourceImage,
+            imageX,
+            imageY,
+            scaledWidth,
+            scaledHeight
+        );
+    }
+
+    // 9. 保证图片始终覆盖整个裁剪区域
+    function limitImagePosition() {
+        const scaledWidth = sourceImage.width * imageScale;
+        const scaledHeight = sourceImage.height * imageScale;
+
+        const minX = cropSize - scaledWidth;
+        const minY = cropSize - scaledHeight;
+
+        imageX = Math.min(0, Math.max(minX, imageX));
+        imageY = Math.min(0, Math.max(minY, imageY));
+    }
+
+    // 10. 根据缩放比例重新计算图片位置
+    function updateZoom(newScale) {
+        if (!sourceImage) {
+            return;
+        }
+
+        const oldScale = imageScale;
+
+        const centerX = cropSize / 2;
+        const centerY = cropSize / 2;
+
+        // 以裁剪区域中心为缩放中心，避免图片突然偏移
+        const relativeX = (centerX - imageX) / oldScale;
+        const relativeY = (centerY - imageY) / oldScale;
+
+        imageScale = Math.max(minScale, Math.min(3 * minScale, newScale));
+
+        imageX = centerX - relativeX * imageScale;
+        imageY = centerY - relativeY * imageScale;
+
+        limitImagePosition();
+        drawCropImage();
+
+        avatarZoom.value = imageScale / minScale;
+    }
+
+    // 11. 初始化待裁剪图片
+    function initializeCropImage(image) {
+        sourceImage = image;
+
+        // 让图片短边至少覆盖整个裁剪区域
+        minScale = Math.max(
+            cropSize / image.width,
+            cropSize / image.height
+        );
+
+        imageScale = minScale;
+
+        imageX = (cropSize - image.width * imageScale) / 2;
+        imageY = (cropSize - image.height * imageScale) / 2;
+
+        avatarZoom.value = 1;
+
+        drawCropImage();
+    }
+
+    // 12. 选择图片后读取并打开裁剪窗口
+    avatarFile.addEventListener("change", () => {
+        const file = avatarFile.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            avatarMessage.textContent =
+                "仅支持 JPEG、PNG 和 WEBP 格式";
+
+            avatarFile.value = "";
+            return;
+        }
+
+        // 释放上一次选择图片创建的临时 URL
+        if (sourceImageUrl) {
+            URL.revokeObjectURL(sourceImageUrl);
+            sourceImageUrl = null;
+        }
+
+        sourceImageUrl = URL.createObjectURL(file);
+
+        const image = new Image();
+
+        image.onload = () => {
+            initializeCropImage(image);
+            cropMessage.textContent = "";
+            avatarMessage.textContent = "";
+
+            // 使用公共弹窗管理机制打开弹窗
+            window.showAppDialog(avatarCropDialog);
+        };
+
+        image.onerror = () => {
+            avatarMessage.textContent = "无法读取图片，请选择其他图片";
+
+            URL.revokeObjectURL(sourceImageUrl);
+            sourceImageUrl = null;
+            avatarFile.value = "";
+        };
+
+        image.src = sourceImageUrl;
+    });
+
+    // 13. 鼠标按下，开始拖动图片
+    cropCanvas.addEventListener("pointerdown", (event) => {
+        if (!sourceImage) {
+            return;
+        }
+
+        isDragging = true;
+
+        cropCanvas.setPointerCapture(event.pointerId);
+
+        dragStartX = event.clientX;
+        dragStartY = event.clientY;
+
+        dragImageX = imageX;
+        dragImageY = imageY;
+    });
+
+    // 14. 鼠标移动，调整图片位置
+    cropCanvas.addEventListener("pointermove", (event) => {
+        if (!isDragging) {
+            return;
+        }
+
+        const rect = cropCanvas.getBoundingClientRect();
+
+        const scaleX = cropSize / rect.width;
+        const scaleY = cropSize / rect.height;
+
+        imageX = dragImageX + (event.clientX - dragStartX) * scaleX;
+        imageY = dragImageY + (event.clientY - dragStartY) * scaleY;
+
+        limitImagePosition();
+        drawCropImage();
+    });
+
+    // 15. 鼠标释放，结束拖动
+    cropCanvas.addEventListener("pointerup", () => {
+        isDragging = false;
+    });
+
+    cropCanvas.addEventListener("pointercancel", () => {
+        isDragging = false;
+    });
+
+    // 16. 通过滑块缩放图片
+    avatarZoom.addEventListener("input", () => {
+        updateZoom(minScale * Number(avatarZoom.value));
+    });
+
+    // 17. 通过鼠标滚轮缩放图片
+    cropStage.addEventListener("wheel", (event) => {
+        event.preventDefault();
+
+        const factor = event.deltaY < 0 ? 1.05 : 0.95;
+
+        updateZoom(imageScale * factor);
+    }, { passive: false });
+
+
+
+
+
+    // ==============================
+    // 五、关闭弹窗与上传头像
+    // ==============================
+
+    // 22. 关闭裁剪窗口并清理状态
+    function closeCropDialog() {
+        if (avatarCropDialog.open) {
+            avatarCropDialog.close();
+        }
+
+        if (sourceImageUrl) {
+            URL.revokeObjectURL(sourceImageUrl);
+            sourceImageUrl = null;
+        }
+
+        sourceImage = null;
+        isDragging = false;
+
+        avatarFile.value = "";
+        cropContext.clearRect(0, 0, cropSize, cropSize);
+    }
+
+    closeAvatarCrop.addEventListener("click", closeCropDialog);
+    cancelAvatarCrop.addEventListener("click", closeCropDialog);
+
+    avatarCropDialog.addEventListener("cancel", () => {
+        closeCropDialog();
+    });
+
+    // 23. 生成裁剪后的正方形 JPEG 图片
+    function createCroppedImage() {
+        return new Promise((resolve, reject) => {
+            cropCanvas.toBlob(
+                (blob) => {
+                    if (!blob) {
+                        reject(new Error("生成裁剪图片失败"));
+                        return;
+                    }
+
+                    resolve(blob);
+                },
+                "image/jpeg",
+                0.92
+            );
+        });
+    }
+
+    // 24. 确认裁剪并上传
+    confirmAvatarCrop.addEventListener("click", async () => {
+        if (!sourceImage) {
+            return;
+        }
+
+        confirmAvatarCrop.disabled = true;
+        cropMessage.textContent = "正在生成并上传头像...";
+
+        try {
+            // 先生成裁剪结果
+            const croppedBlob = await createCroppedImage();
+
+            const formData = new FormData();
+
+            formData.append(
+                "avatar",
+                croppedBlob,
+                "avatar.jpg"
+            );
+
+            // 获取当前网页 Session 对应的 Access Token
+            const tokenResponse = await fetch(
+                "{{ url_for('auth.get_web_access_token') }}",
+                {
+                    method: "POST",
+                    credentials: "same-origin"
+                }
+            );
+
+            const tokenResult = await tokenResponse.json();
+
+            if (!tokenResponse.ok) {
+                throw new Error(
+                    tokenResult.message || "获取访问令牌失败，请重新登录"
+                );
+            }
+
+            const accessToken = tokenResult.data.access_token;
+
+            // 调用现有头像上传 API
+            const response = await fetch(
+                "{{ url_for('settings.upload_avatar_api') }}",
+                {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${accessToken}`
+                    },
+                    body: formData
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "头像上传失败");
+            }
+
+            // 上传成功后刷新个人设置和顶部导航栏头像
+            refreshAllAvatars();
+
+            avatarMessage.textContent = result.message;
+            closeCropDialog();
+
+        } catch (error) {
+            cropMessage.textContent = error.message;
+
+        } finally {
+            confirmAvatarCrop.disabled = false;
+        }
+    });
+
+</script>
 
 {% endblock %}

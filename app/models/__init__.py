@@ -16,3 +16,10 @@ from app.models.recycle_bin import RecycleBin
 from app.models.audit_log import AuditLog
 from app.models.storage_usage import StorageUsage
 from app.models.user_session import UserSession
+from app.models.post import Post
+from app.models.post_attachment import PostAttachment
+from app.models.post_like import PostLike
+from app.models.post_comment import PostComment
+from app.models.post_comment_like import PostCommentLike
+from app.models.post_favorite import PostFavorite
+from app.models.post_view import PostView

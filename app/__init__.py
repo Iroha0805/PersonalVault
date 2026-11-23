@@ -33,6 +33,7 @@ from app.routes.repository import repository_bp
 from app.routes.favorite import favorite_bp
 from app.routes.recycle_bin import recycle_bin_bp
 from app.routes.settings import settings_bp
+from app.routes.folder import folder_bp
 
 
 # 需要登录才能访问的网页蓝图
@@ -74,6 +75,7 @@ def create_app():
     app.register_blueprint(favorite_bp)
     app.register_blueprint(recycle_bin_bp)
     app.register_blueprint(settings_bp)
+    app.register_blueprint(folder_bp)
 
     # ⑥ 注册应用级请求钩子
     @app.before_request

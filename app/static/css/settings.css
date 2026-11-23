@@ -1,3 +1,4 @@
+
 .settings-container {
     display: flex;
     flex-direction: column;
@@ -43,6 +44,10 @@
     gap: 20px;
 }
 
+.settings-form[hidden] {
+    display: none;
+}
+
 .settings-avatar {
     display: flex;
     align-items: center;
@@ -54,6 +59,9 @@
 .avatar-preview {
     width: 64px;
     height: 64px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -62,6 +70,18 @@
     color: #4f46e5;
     font-size: 24px;
     font-weight: 600;
+}
+
+.avatar-preview img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.avatar-preview img[hidden] {
+    display: none;
 }
 
 .settings-avatar strong,
@@ -117,9 +137,18 @@
     resize: vertical;
 }
 
+.settings-field small {
+    color: #9ca3af;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* 表单操作 */
 .settings-actions {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
 }
 
 .save-button {
@@ -133,6 +162,17 @@
 
 .save-button:hover {
     background-color: #4338ca;
+}
+
+.save-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#password-message {
+    color: #dc2626;
+    font-size: 13px;
+    line-height: 1.5;
 }
 
 /* 安全设置 */
@@ -218,3 +258,365 @@
 .danger-button:hover {
     background-color: #fef2f2 !important;
 }
+
+/* 登录记录 */
+.login-logs-panel {
+    padding: 20px 0;
+    border-top: 1px solid #f3f4f6;
+}
+
+.login-logs-panel[hidden] {
+    display: none;
+}
+
+.login-logs-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.login-logs-header strong {
+    font-size: 14px;
+}
+
+.login-logs-header p {
+    margin-top: 6px;
+    color: #9ca3af;
+    font-size: 13px;
+}
+
+.login-logs-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.login-log-item {
+    padding: 16px 0;
+    border-top: 1px solid #f3f4f6;
+}
+
+.login-log-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.login-log-status {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.login-log-status.success {
+    color: #16a34a;
+}
+
+.login-log-status.failure {
+    color: #dc2626;
+}
+
+.login-log-time {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.login-log-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 10px;
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+.login-log-reason {
+    margin-top: 8px;
+    color: #dc2626;
+    font-size: 12px;
+}
+
+#login-logs-message {
+    margin-bottom: 12px;
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.login-logs-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #f3f4f6;
+}
+
+.login-logs-pagination span {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.login-logs-pagination button,
+.login-logs-header button {
+    padding: 7px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    background-color: #ffffff;
+    color: #374151;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.login-logs-pagination button:hover:not(:disabled),
+.login-logs-header button:hover:not(:disabled) {
+    background-color: #f9fafb;
+}
+
+.login-logs-pagination button:disabled,
+.login-logs-header button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ==============================
+   头像裁剪弹窗
+   ============================== */
+
+/* 弹窗主体：固定在视口中央 */
+#avatar-crop-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+
+    width: min(440px, calc(100% - 32px));
+    max-width: 440px;
+    max-height: calc(100% - 32px);
+
+    padding: 28px;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+
+    background-color: #ffffff;
+    color: #111827;
+
+    box-shadow: 0 20px 60px rgba(17, 24, 39, 0.18);
+    overflow-y: auto;
+}
+
+#avatar-crop-dialog::backdrop {
+    background-color: rgba(17, 24, 39, 0.48);
+    backdrop-filter: blur(3px);
+}
+
+/* 弹窗标题区域 */
+.avatar-crop-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.avatar-crop-header h2 {
+    margin: 0;
+    color: #111827;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+#close-avatar-crop {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background-color: transparent;
+    color: #6b7280;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+#close-avatar-crop:hover {
+    background-color: #f3f4f6;
+}
+
+/* 弹窗内容 */
+.avatar-crop-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.avatar-crop-tip {
+    margin: 0;
+    color: #9ca3af;
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* 裁剪视窗 */
+#avatar-crop-stage {
+    position: relative;
+    width: min(320px, 100%);
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    overflow: hidden;
+
+    border: 3px solid #eef2ff;
+    border-radius: 50%;
+
+    background-color: #f3f4f6;
+    box-shadow: 0 0 0 1px #e5e7eb;
+}
+
+/* Canvas 图片拖动区域 */
+#avatar-crop-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+}
+
+#avatar-crop-canvas:active {
+    cursor: grabbing;
+}
+
+/* 图片缩放区域 */
+.avatar-zoom-control {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.avatar-zoom-control label {
+    color: #374151;
+    font-size: 13px;
+}
+
+#avatar-zoom {
+    width: 100%;
+    height: 6px;
+    margin: 8px 0;
+
+    accent-color: #4f46e5;
+    cursor: pointer;
+}
+
+/* 裁剪提示信息 */
+#avatar-crop-message {
+    width: 100%;
+    min-height: 20px;
+    color: #dc2626;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* 弹窗底部按钮 */
+.avatar-crop-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.avatar-crop-actions button {
+    min-height: 38px;
+    padding: 8px 16px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+
+    background-color: #ffffff;
+    color: #374151;
+
+    font-size: 14px;
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s,
+        border-color 0.2s,
+        color 0.2s;
+}
+
+.avatar-crop-actions button:hover:not(:disabled) {
+    background-color: #f9fafb;
+    border-color: #d1d5db;
+}
+
+.avatar-crop-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* 确认裁剪按钮 */
+#confirm-avatar-crop {
+    border-color: #4f46e5;
+    background-color: #4f46e5;
+    color: #ffffff;
+}
+
+#confirm-avatar-crop:hover:not(:disabled) {
+    border-color: #4338ca;
+    background-color: #4338ca;
+}
+
+/* 移动端适配 */
+@media (max-width: 640px) {
+    .settings-section {
+        padding: 18px;
+    }
+
+    .settings-option {
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .settings-option button,
+    .settings-button {
+        flex-shrink: 0;
+    }
+
+    .storage-text {
+        gap: 12px;
+    }
+
+    .login-logs-header {
+        align-items: flex-start;
+    }
+
+    .login-log-main {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .login-logs-pagination {
+        gap: 10px;
+    }
+
+    #avatar-crop-dialog {
+        padding: 20px;
+        border-radius: 14px;
+    }
+
+    #avatar-crop-stage {
+        width: min(280px, 100%);
+    }
+}
+
+.avatar-crop-header {
+    cursor: move;
+    user-select: none;
+    touch-action: none;
+}
+

@@ -1,14 +1,23 @@
+
+/* ==============================
+   页面整体
+============================== */
+
 .repositories-container {
     display: flex;
     flex-direction: column;
     gap: 24px;
 }
 
-/* 页面顶部 */
+/* ==============================
+   页面顶部
+============================== */
+
 .repositories-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 16px;
 }
 
 .repositories-info h1 {
@@ -24,19 +33,41 @@
 .create-repository-button {
     height: 42px;
     padding: 0 18px;
-    border: none;
+
+    border: 1px solid #4f46e5;
     border-radius: 8px;
+
     background-color: #4f46e5;
     color: #ffffff;
+
+    font-family: inherit;
     font-size: 14px;
+    font-weight: 500;
+
     cursor: pointer;
+    white-space: nowrap;
+
+    transition:
+        background-color 0.2s,
+        border-color 0.2s,
+        transform 0.2s;
 }
 
 .create-repository-button:hover {
+    border-color: #4338ca;
     background-color: #4338ca;
+    transform: translateY(-1px);
 }
 
-/* 仓库统计 */
+.create-repository-button:focus-visible {
+    outline: 3px solid rgba(99, 102, 241, 0.2);
+    outline-offset: 2px;
+}
+
+/* ==============================
+   仓库统计
+============================== */
+
 .repository-overview {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -60,7 +91,10 @@
     color: #111827;
 }
 
-/* 仓库列表 */
+/* ==============================
+   仓库列表
+============================== */
+
 .repositories-content {
     padding: 24px;
     background-color: #ffffff;
@@ -71,6 +105,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     margin-bottom: 20px;
 }
 
@@ -88,23 +123,63 @@
     flex-direction: column;
 }
 
+/* ==============================
+   仓库卡片
+============================== */
+
 .repository-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 20px;
     padding: 20px 0;
     border-bottom: 1px solid #f3f4f6;
+}
+
+.repository-item:last-child {
+    border-bottom: none;
+}
+
+.repository-info {
+    min-width: 0;
+    flex: 1;
 }
 
 .repository-info h3 {
     margin-bottom: 8px;
     font-size: 16px;
+    color: #111827;
+    overflow-wrap: anywhere;
+}
+
+/* 仓库名称链接 */
+
+.repository-name-link {
+    color: #1f2937;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.repository-name-link:hover {
+    color: #4f46e5;
+}
+
+.repository-name-link:focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 3px;
+    border-radius: 3px;
 }
 
 .repository-info p {
     color: #9ca3af;
     font-size: 13px;
+    overflow-wrap: anywhere;
 }
+
+/* ==============================
+   仓库附加信息
+============================== */
 
 .repository-meta {
     display: flex;
@@ -112,6 +187,7 @@
     gap: 20px;
     color: #6b7280;
     font-size: 13px;
+    flex-shrink: 0;
 }
 
 .repository-visibility {
@@ -126,11 +202,154 @@
     color: #059669;
 }
 
-.repository-meta button {
-    padding: 6px 14px;
-    border: 1px solid #e5e7eb;
-    border-radius: 6px;
-    background-color: #ffffff;
-    color: #374151;
+.repository-created-at {
+    white-space: nowrap;
+}
+
+/* ==============================
+   仓库操作按钮
+============================== */
+
+.repository-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.repository-actions button {
+    height: 34px;
+    padding: 0 13px;
+
+    border: 1px solid transparent;
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
     cursor: pointer;
+
+    transition:
+        background-color 0.2s,
+        color 0.2s,
+        border-color 0.2s;
+}
+
+/* 编辑按钮 */
+
+.repository-actions .edit-repository-button {
+    background-color: #eef2ff;
+    color: #4f46e5;
+}
+
+.repository-actions .edit-repository-button:hover {
+    background-color: #e0e7ff;
+    color: #4338ca;
+}
+
+/* 删除按钮 */
+
+.repository-actions .delete-repository-button {
+    background-color: #fff1f2;
+    color: #e11d48;
+}
+
+.repository-actions .delete-repository-button:hover {
+    background-color: #ffe4e6;
+    color: #be123c;
+}
+
+.repository-actions button:focus-visible {
+    outline: 3px solid rgba(99, 102, 241, 0.2);
+    outline-offset: 2px;
+}
+
+/* ==============================
+   空列表状态
+============================== */
+
+.repositories-empty {
+    padding: 48px 20px;
+    color: #9ca3af;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* ==============================
+   删除仓库专用提示
+============================== */
+
+.dialog-warning {
+    margin-top: 12px;
+    padding: 11px 13px;
+
+    border-radius: 8px;
+
+    background-color: #fff7ed;
+    color: #c2410c;
+
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* ==============================
+   平板及较窄屏幕
+============================== */
+
+@media (max-width: 768px) {
+
+    .repository-overview {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .repository-item {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .repository-meta {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .repository-actions {
+        width: 100%;
+    }
+}
+
+/* ==============================
+   手机屏幕
+============================== */
+
+@media (max-width: 480px) {
+
+    .repositories-container {
+        gap: 18px;
+    }
+
+    .repositories-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .repository-overview {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .repositories-content {
+        padding: 16px;
+    }
+
+    .repositories-list-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .repository-meta {
+        gap: 8px;
+    }
 }

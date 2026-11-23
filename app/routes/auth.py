@@ -21,15 +21,22 @@ from app.services.auth_service import (
     issue_tokens,
     refresh_auth_tokens,
     revoke_refresh_token,
+    change_password,
+    get_user_login_logs
 )
 
 from app.services.session_service import (
     create_session,
+    validate_session,
     revoke_session,
     SESSION_EXPIRES_DAYS
 )
 
 from app.utils.auth import token_required
+from app.utils.tokens import generate_access_token
+
+from app.models.user import User
+from app.models.user_profile import UserProfile
 
 
 auth_bp = Blueprint("auth", __name__)
@@ -277,7 +284,10 @@ def login_api():
         }), 400
 
     # 3. 检查设备类型
-    if device_type not in {"pc", "mobile"}:
+    if (
+        not isinstance(device_type, str)
+        or device_type not in {"pc", "mobile"}
+    ):
         return jsonify({
             "code": 400,
             "message": "设备类型必须为 pc 或 mobile",
@@ -314,7 +324,6 @@ def login_api():
         tokens = issue_tokens(user, user_session)
 
         # 8. 统一提交
-        # 包含旧 Session 撤销、新 Session 创建和 Refresh Token 创建
         db.session.commit()
 
     except (SQLAlchemyError, ValueError):
@@ -343,6 +352,80 @@ def login_api():
     }), 200
 
 
+@auth_bp.route("/api/auth/web-token", methods=["POST"])
+def get_web_access_token():
+    """为已经网页登录的用户签发 API Access Token"""
+
+    # 1. 从浏览器 Cookie 中获取原始 Session Token
+    raw_token = request.cookies.get(AUTH_SESSION_COOKIE_NAME)
+
+    if not raw_token:
+        return jsonify({
+            "code": 401,
+            "message": "请先登录",
+            "data": None
+        }), 401
+
+    try:
+        # 2. 验证 Cookie 对应的 UserSession
+        user_session = validate_session(raw_token)
+
+        if user_session is None:
+            return jsonify({
+                "code": 401,
+                "message": "登录状态已失效，请重新登录",
+                "data": None
+            }), 401
+
+        # 3. 根据 Session 关联的用户 ID 查询用户
+        user = db.session.get(User, user_session.user_id)
+
+        if user is None:
+            return jsonify({
+                "code": 401,
+                "message": "用户不存在，请重新登录",
+                "data": None
+            }), 401
+
+        # 4. 检查账户状态
+        if user.status != 1:
+            return jsonify({
+                "code": 403,
+                "message": "当前账户已被禁用",
+                "data": None
+            }), 403
+
+        # 5. 使用原有 Session 签发 Access Token
+        access_token = generate_access_token(
+            user_id=user.id,
+            session_id=user_session.id
+        )
+
+        # 6. 返回 Access Token
+        return jsonify({
+            "code": 200,
+            "message": "获取访问令牌成功",
+            "data": {
+                "access_token": access_token,
+                "token_type": "Bearer",
+                "expires_in": (
+                    current_app.config["ACCESS_TOKEN_EXPIRES_MINUTES"] * 60
+                )
+            }
+        }), 200
+
+    except SQLAlchemyError:
+        db.session.rollback()
+
+        current_app.logger.exception("网页端获取 Access Token 失败")
+
+        return jsonify({
+            "code": 500,
+            "message": "获取访问令牌失败，请稍后重试",
+            "data": None
+        }), 500
+
+
 @auth_bp.route("/api/auth/me", methods=["GET"])
 @token_required
 def get_current_user():
@@ -357,6 +440,138 @@ def get_current_user():
             "id": str(user.id),
             "username": user.username,
             "email": user.email
+        }
+    }), 200
+
+
+@auth_bp.route("/api/auth/password", methods=["POST"])
+@token_required
+def change_password_api():
+    """修改当前登录用户的密码"""
+
+    # 1. 获取 JSON 请求数据
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "code": 400,
+            "message": "请求数据格式错误",
+            "data": None
+        }), 400
+
+    # 2. 获取密码字段
+    current_password = data.get("current_password")
+    new_password = data.get("new_password")
+    confirmation = data.get("confirmation")
+
+    # 3. 获取当前登录用户
+    user = g.current_user
+
+    try:
+        # 4. 调用密码修改业务
+        success, message = change_password(
+            user_id=user.id,
+            current_password=current_password,
+            new_password=new_password,
+            confirmation=confirmation
+        )
+
+    except SQLAlchemyError:
+        db.session.rollback()
+
+        current_app.logger.exception("API 修改密码时发生数据库错误")
+
+        return jsonify({
+            "code": 500,
+            "message": "修改密码失败，请稍后重试",
+            "data": None
+        }), 500
+
+    # 5. 返回业务处理结果
+    if not success:
+        return jsonify({
+            "code": 400,
+            "message": message,
+            "data": None
+        }), 400
+
+    return jsonify({
+        "code": 200,
+        "message": message,
+        "data": None
+    }), 200
+
+
+@auth_bp.route("/api/auth/login-logs", methods=["GET"])
+@token_required
+def get_login_logs_api():
+    """分页获取当前登录用户的登录记录"""
+
+    # 1. 从查询参数中获取页码和每页数量
+    # type=int 转换失败时返回 None，交由业务层进行参数校验
+    page = request.args.get("page", default=1, type=int)
+    page_size = request.args.get("page_size", default=20, type=int)
+
+    # 2. 从认证上下文获取当前用户 ID
+    # 不接受前端传入 user_id，避免越权查询其他用户记录
+    user_id = g.current_user.id
+
+    try:
+        # 3. 调用业务层查询登录记录
+        success, message, result = get_user_login_logs(
+            user_id=user_id,
+            page=page,
+            page_size=page_size
+        )
+
+    except SQLAlchemyError:
+        db.session.rollback()
+
+        current_app.logger.exception("查询登录记录时发生数据库错误")
+
+        return jsonify({
+            "code": 500,
+            "message": "查询登录记录失败，请稍后重试",
+            "data": None
+        }), 500
+
+    # 4. 处理分页参数错误
+    if not success:
+        return jsonify({
+            "code": 400,
+            "message": message,
+            "data": None
+        }), 400
+
+    # 5. 将 ORM 模型转换为 JSON 可序列化的数据
+    items = []
+
+    for log in result["items"]:
+        items.append({
+            "id": str(log.id),
+            "login_identifier": log.login_identifier,
+            "ip_address": log.ip_address,
+            "user_agent": log.user_agent,
+            "login_status": log.login_status,
+            "failure_reason": log.failure_reason,
+            "created_at": (
+                log.created_at.isoformat()
+                if log.created_at else None
+            )
+        })
+
+    # 6. 返回登录记录及分页信息
+    return jsonify({
+        "code": 200,
+        "message": message,
+        "data": {
+            "items": items,
+            "pagination": {
+                "page": result["page"],
+                "page_size": result["page_size"],
+                "total": result["total"],
+                "total_pages": result["total_pages"]
+            }
         }
     }), 200
 
@@ -391,6 +606,10 @@ def refresh_api():
         success, message, tokens = refresh_auth_tokens(refresh_token)
 
     except SQLAlchemyError:
+        db.session.rollback()
+
+        current_app.logger.exception("令牌刷新失败")
+
         return jsonify({
             "code": 500,
             "message": "令牌刷新失败，请稍后重试",
@@ -442,6 +661,10 @@ def logout_api():
         success, message = revoke_refresh_token(refresh_token)
 
     except SQLAlchemyError:
+        db.session.rollback()
+
+        current_app.logger.exception("API 退出登录失败")
+
         return jsonify({
             "code": 500,
             "message": "退出登录失败，请稍后重试",

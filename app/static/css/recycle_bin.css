@@ -138,3 +138,140 @@
     background-color: #ffffff;
     color: #dc2626;
 }
+
+/* =========================
+   动态列表状态
+   ========================= */
+
+/* 加载中 */
+.recycle-loading {
+    padding: 40px 20px;
+    color: #888;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* 空回收站 */
+.recycle-empty {
+    padding: 60px 20px;
+    color: #888;
+    text-align: center;
+    font-size: 14px;
+}
+
+
+
+/* 删除时间 */
+.recycle-deleted-time {
+    color: #9ca3af;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* 按钮交互 */
+.restore-button:hover {
+    background-color: #e0e7ff;
+}
+
+.delete-button:hover {
+    background-color: #fef2f2;
+}
+
+.empty-bin-button:disabled,
+.restore-button:disabled,
+.delete-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 类型筛选按钮交互 */
+.recycle-filter-item:hover {
+    background-color: #f3f4f6;
+}
+
+.recycle-filter-item.active:hover {
+    background-color: #e0e7ff;
+}
+
+/* =========================
+   移动端布局
+   ========================= */
+
+@media (max-width: 640px) {
+    .recycle-bin-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .recycle-bin-filter {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .recycle-bin-content {
+        padding: 16px;
+    }
+
+    .recycle-item {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .recycle-meta {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+
+
+/* =========================
+   JS 动态资源结构样式
+   ========================= */
+
+/* 资源信息区域 */
+.recycle-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+/* 资源名称 */
+.recycle-item-name {
+    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #1f2937;
+    overflow-wrap: anywhere;
+}
+
+/* 资源类型与删除时间 */
+.recycle-resource-type {
+    padding: 3px 8px;
+    border-radius: 5px;
+    background-color: #f3f4f6;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+/* 操作按钮区域 */
+.recycle-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+/* 加载错误：仅在请求失败时显示 */
+.recycle-error {
+    padding: 24px 20px;
+    color: #dc2626;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* 移动端操作按钮 */
+@media (max-width: 640px) {
+    .recycle-item-actions {
+        width: 100%;
+    }
+}

@@ -1,9 +1,8 @@
+
 from datetime import datetime, timezone
 
-import jwt
-
 from flask import current_app
-from sqlalchemy import select, update
+from sqlalchemy import select, update, func
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -27,6 +26,9 @@ from app.utils.tokens import (
     hash_refresh_token,
     get_refresh_token_expiration
 )
+from app.services.session_service import revoke_all_sessions
+
+from app.models.user_profile import UserProfile
 
 
 def register_user(username, email, password, confirmation):
@@ -81,16 +83,29 @@ def register_user(username, email, password, confirmation):
     # 8. 对密码进行哈希处理
     password_hash = generate_password_hash(password)
 
-    # 9. 创建用户对象
+        # 9. 创建用户对象
     user = User(
         username=username,
         email=email,
         password_hash=password_hash
     )
 
-    # 10. 保存用户
     try:
+        # 10. 添加用户并先写入数据库，获取自增 ID
         db.session.add(user)
+        db.session.flush()
+
+        # 11. 创建对应的用户资料
+        # 默认昵称使用注册时的用户名
+        user_profile = UserProfile(
+            user_id=user.id,
+            nickname=username
+        )
+
+        db.session.add(user_profile)
+
+        # 12. 统一提交用户和用户资料
+        # 两条记录处于同一个事务中，要么一起成功，要么一起回滚
         db.session.commit()
 
     except IntegrityError:
@@ -214,6 +229,87 @@ def authenticate_user(
     )
 
     return True, "登录验证成功", user
+
+
+def change_password(
+    user_id,
+    current_password,
+    new_password,
+    confirmation
+):
+    """修改用户密码，并撤销该用户所有设备的登录会话"""
+
+    # 1. 检查参数格式
+    if (
+        not isinstance(current_password, str)
+        or not current_password
+    ):
+        return False, "请输入当前密码"
+
+    # 2. 校验新密码
+    is_valid, message = validate_password(new_password)
+
+    if not is_valid:
+        return False, message
+
+    # 3. 校验确认密码
+    is_valid, message = validate_password_confirmation(
+        new_password,
+        confirmation
+    )
+
+    if not is_valid:
+        return False, message
+
+    try:
+        # 4. 锁定用户记录
+        # 按照项目统一的锁顺序，首先锁定 User
+        user = db.session.scalar(
+            select(User)
+            .where(User.id == user_id)
+            .with_for_update()
+        )
+
+        if user is None:
+            db.session.rollback()
+            return False, "用户不存在"
+
+        # 5. 检查账户状态
+        if user.status != 1:
+            db.session.rollback()
+            return False, "当前账户已被禁用，无法修改密码"
+
+        # 6. 验证当前密码
+        if not check_password_hash(
+            user.password_hash,
+            current_password
+        ):
+            db.session.rollback()
+            return False, "当前密码错误"
+
+        # 7. 对新密码进行哈希处理并更新
+        user.password_hash = generate_password_hash(new_password)
+
+        # 8. 撤销该用户所有设备的 Session 和 Refresh Token
+        # revoke_all_sessions 不会自行提交事务
+        revoke_all_sessions(user.id)
+
+        # 9. 统一提交事务
+        # 密码更新和所有会话撤销一起成功
+        db.session.commit()
+
+        return True, "密码修改成功，请重新登录"
+
+    except SQLAlchemyError:
+        # 10. 数据库操作失败，回滚整个事务
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "修改密码时发生数据库错误"
+        )
+
+        # 重新抛出异常，由路由层统一处理 HTTP 500
+        raise
 
 
 def _add_refresh_token(user_session):
@@ -429,6 +525,73 @@ def record_login_log(
         current_app.logger.exception("写入登录日志失败")
 
         return False
+
+
+def get_user_login_logs(user_id, page=1, page_size=20):
+    """分页查询指定用户的登录记录"""
+
+    # 1. 校验分页参数
+    if not isinstance(page, int) or isinstance(page, bool) or page < 1:
+        return False, "页码必须是大于等于 1 的整数", None
+
+    if (
+        not isinstance(page_size, int)
+        or isinstance(page_size, bool)
+        or page_size < 1
+    ):
+        return False, "每页数量必须是大于等于 1 的整数", None
+
+    # 2. 限制单页最大记录数，避免一次查询过多数据
+    page_size = min(page_size, 100)
+
+    # 3. 只统计当前用户的登录记录
+    base_query = select(LoginLog).where(
+        LoginLog.user_id == user_id
+    )
+
+    count_query = select(func.count(LoginLog.id)).where(
+        LoginLog.user_id == user_id
+    )
+
+    try:
+        # 4. 查询符合条件的记录总数
+        total = db.session.scalar(count_query) or 0
+
+        # 5. 按创建时间倒序排列
+        # 当时间相同时，再按 ID 倒序，保证分页顺序稳定
+        logs = db.session.scalars(
+            base_query
+            .order_by(
+                LoginLog.created_at.desc(),
+                LoginLog.id.desc()
+            )
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+        ).all()
+
+        # 6. 计算总页数
+        total_pages = (
+            (total + page_size - 1) // page_size
+            if total > 0 else 0
+        )
+
+        # 7. 返回分页数据
+        return True, "登录记录查询成功", {
+            "items": logs,
+            "page": page,
+            "page_size": page_size,
+            "total": total,
+            "total_pages": total_pages
+        }
+
+    except SQLAlchemyError:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "查询用户登录记录时发生数据库错误"
+        )
+
+        raise
 
 
 def revoke_refresh_token(raw_token):

@@ -1,0 +1,412 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {{ repository.name }} - Personal Vault
+{% endblock %}
+
+{% block page_heading %}
+    {{ repository.name }}
+{% endblock %}
+
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/repository_detail.css') }}"
+>
+{% endblock %}
+
+{% block content %}
+
+<div
+    class="repository-detail-container"
+    id="repository-detail"
+    data-repository-id="{{ repository.id }}"
+    data-folder-id="{{ current_folder.id if current_folder else '' }}"
+>
+
+    <header class="repository-detail-header">
+        <p id="repository-description">
+            {{ repository.description or '暂无仓库描述' }}
+        </p>
+    </header>
+
+    <!-- 搜索、上传和新建文件夹 -->
+    <div class="repository-toolbar">
+
+        <form
+            class="resource-search-form"
+            id="resource-search-form"
+        >
+            <div class="resource-search-input-wrapper">
+                <label
+                    for="resource-search-input"
+                    class="visually-hidden"
+                >
+                    搜索当前仓库资源
+                </label>
+
+                <input
+                    type="search"
+                    id="resource-search-input"
+                    name="q"
+                    placeholder="搜索当前仓库中的文件、文章或文件夹..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="resource-search-filter">
+                <label
+                    for="resource-type-filter"
+                    class="visually-hidden"
+                >
+                    资源类型
+                </label>
+
+                <select
+                    id="resource-type-filter"
+                    name="type"
+                >
+                    <option value="all">全部资源</option>
+                    <option value="article">文章</option>
+                    <option value="image">图片</option>
+                    <option value="video">视频</option>
+                    <option value="file">其他文件</option>
+                </select>
+            </div>
+
+            <button
+                type="submit"
+                class="resource-search-button"
+                id="resource-search-button"
+            >
+                搜索
+            </button>
+
+            <button
+                type="button"
+                class="resource-search-clear-button"
+                id="resource-search-clear-button"
+            >
+                清空
+            </button>
+        </form>
+
+        <!-- 文件选择控件 -->
+        <input
+            type="file"
+            id="upload-file-input"
+            hidden
+        >
+
+        <button
+            type="button"
+            class="upload-file-button"
+            id="upload-file-button"
+        >
+            <span>↑</span>
+            上传文件
+        </button>
+
+        <button
+            type="button"
+            class="create-folder-button"
+            id="create-folder-button"
+        >
+            <span>+</span>
+            新建文件夹
+        </button>
+
+    </div>
+
+    <p class="resource-search-hint">
+        搜索范围仅限当前仓库，支持搜索所有层级中的资源。
+    </p>
+
+    {% if current_folder %}
+    <nav
+        class="breadcrumb"
+        aria-label="当前位置"
+        id="folder-breadcrumb"
+    >
+        <a href="{{ url_for(
+            'repository.repository_page',
+            repository_id=repository.id
+        ) }}">
+            {{ repository.name }}
+        </a>
+
+        {% for item in breadcrumb %}
+            <span class="breadcrumb-separator">/</span>
+
+            {% if not loop.last %}
+                <a href="{{ url_for(
+                    'repository.folder_page',
+                    repository_id=repository.id,
+                    folder_id=item.id
+                ) }}">
+                    {{ item.name }}
+                </a>
+            {% else %}
+                <span class="breadcrumb-current">
+                    {{ item.name }}
+                </span>
+            {% endif %}
+        {% endfor %}
+    </nav>
+    {% endif %}
+
+    <section class="folder-content">
+
+        <div class="folder-content-header">
+
+            <!-- 文件夹内：返回上一级 -->
+            {% if current_folder %}
+
+                {% if breadcrumb|length > 1 %}
+                    <a
+                        href="{{ url_for(
+                            'repository.folder_page',
+                            repository_id=repository.id,
+                            folder_id=breadcrumb[-2].id
+                        ) }}"
+                        class="folder-back-button"
+                    >
+                        ← 返回上一级
+                    </a>
+                {% else %}
+                    <a
+                        href="{{ url_for(
+                            'repository.repository_page',
+                            repository_id=repository.id
+                        ) }}"
+                        class="folder-back-button"
+                    >
+                        ← 返回上一级
+                    </a>
+                {% endif %}
+
+            {% else %}
+
+                <!-- 仓库根目录：返回仓库列表 -->
+                <a
+                    href="{{ url_for('repository.repositories') }}"
+                    class="folder-back-button"
+                >
+                    ← 返回仓库列表
+                </a>
+
+            {% endif %}
+
+            <h3 id="resource-list-title">
+                {% if current_folder %}
+                    当前文件夹
+                {% else %}
+                    仓库根目录
+                {% endif %}
+            </h3>
+
+            <span id="folder-count">
+                资源加载中...
+            </span>
+        </div>
+
+        <div class="folder-loading" id="folder-loading">
+            正在加载资源...
+        </div>
+
+        <div class="folder-list" id="folder-list"></div>
+
+        <div class="folder-empty" id="folder-empty" hidden>
+            <div class="folder-empty-icon">📁</div>
+
+            <h3 id="folder-empty-title">
+                这个目录还是空的
+            </h3>
+
+            <p id="folder-empty-description">
+                创建文件夹，开始整理你的个人资料。
+            </p>
+
+            <button
+                type="button"
+                id="empty-create-folder-button"
+            >
+                新建文件夹
+            </button>
+        </div>
+
+        <div class="folder-error" id="folder-error" hidden>
+            <p id="folder-error-message">
+                资源加载失败
+            </p>
+
+            <button
+                type="button"
+                id="retry-load-folders-button"
+            >
+                重新加载
+            </button>
+        </div>
+
+    </section>
+
+</div>
+
+<!-- 创建 / 修改文件夹弹窗 -->
+<dialog
+    class="app-dialog"
+    id="folder-dialog"
+    aria-labelledby="folder-dialog-title"
+>
+    <form id="folder-form">
+
+        <div class="dialog-header">
+            <h2 id="folder-dialog-title">
+                新建文件夹
+            </h2>
+
+            <button
+                type="button"
+                class="dialog-close-button"
+                data-close-dialog
+                aria-label="关闭"
+            >
+                ×
+            </button>
+        </div>
+
+        <div class="dialog-body">
+
+            <label for="folder-name">
+                文件夹名称
+            </label>
+
+            <input
+                type="text"
+                id="folder-name"
+                name="name"
+                maxlength="100"
+                placeholder="请输入文件夹名称"
+                required
+            >
+
+        </div>
+
+        <div class="dialog-actions">
+
+            <button
+                type="button"
+                class="dialog-cancel-button"
+                data-close-dialog
+            >
+                取消
+            </button>
+
+            <button
+                type="submit"
+                class="dialog-submit-button"
+                id="folder-submit-button"
+            >
+                保存
+            </button>
+
+        </div>
+
+    </form>
+</dialog>
+
+<!-- 删除文件夹确认弹窗 -->
+<dialog
+    class="app-dialog"
+    id="delete-folder-dialog"
+    aria-labelledby="delete-folder-dialog-title"
+>
+
+    <div class="dialog-header">
+        <h2 id="delete-folder-dialog-title">
+            删除文件夹
+        </h2>
+
+        <button
+            type="button"
+            class="dialog-close-button"
+            data-close-dialog
+            aria-label="关闭"
+        >
+            ×
+        </button>
+    </div>
+
+    <div class="dialog-body">
+
+        <p id="delete-folder-message">
+            确定删除这个文件夹吗？
+        </p>
+
+        <p class="folder-delete-warning">
+            只有完全为空的文件夹才能删除。
+        </p>
+
+    </div>
+
+    <div class="dialog-actions">
+
+        <button
+            type="button"
+            class="dialog-cancel-button"
+            data-close-dialog
+        >
+            取消
+        </button>
+
+        <button
+            type="button"
+            class="dialog-submit-button dialog-danger-button"
+            id="confirm-delete-folder-button"
+        >
+            确认删除
+        </button>
+
+    </div>
+
+</dialog>
+
+<!-- 图片 / 视频预览弹窗 -->
+<dialog
+    class="file-preview-dialog"
+    id="file-preview-dialog"
+    aria-labelledby="file-preview-title"
+>
+    <div class="file-preview-header">
+
+        <h3 id="file-preview-title">
+            文件预览
+        </h3>
+
+        <button
+            type="button"
+            class="dialog-close-button"
+            id="close-file-preview-button"
+            aria-label="关闭预览"
+        >
+            ×
+        </button>
+
+    </div>
+
+    <div
+        class="file-preview-body"
+        id="file-preview-container"
+    >
+        <!-- JavaScript 根据文件类型动态创建 img 或 video -->
+    </div>
+
+</dialog>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/repository_detail.js') }}"></script>
+{% endblock %}

@@ -113,7 +113,7 @@ def _revoke_locked_sessions(
 def create_session(user_id: int, device_type: str):
     """创建新的用户 Session，并撤销同设备类型的旧 Session"""
 
-    if device_type not in DEVICE_TYPES:
+    if (not isinstance(device_type, str)or device_type not in DEVICE_TYPES):
         raise ValueError("不支持的设备类型")
 
     # ① 锁定 User，保证同一用户的并发登录串行执行
@@ -261,7 +261,7 @@ def revoke_session(session_token: str):
 def revoke_device_sessions(user_id: int, device_type: str):
     """撤销用户指定设备类型的所有 Session"""
 
-    if device_type not in DEVICE_TYPES:
+    if (not isinstance(device_type, str)or device_type not in DEVICE_TYPES):
         raise ValueError("不支持的设备类型")
 
     # ① 锁定 User

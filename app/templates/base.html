@@ -34,21 +34,6 @@
                     我的仓库
                 </a>
 
-                <a href="{{ url_for('resource.resources') }}"
-                   class="nav-item {% if request.endpoint == 'resource.resources' %}active{% endif %}">
-                    资源管理
-                </a>
-
-                <a href="{{ url_for('file.files') }}"
-                   class="nav-item {% if request.endpoint == 'file.files' %}active{% endif %}">
-                    文件管理
-                </a>
-
-                <a href="{{ url_for('article.articles') }}"
-                   class="nav-item {% if request.endpoint == 'article.articles' %}active{% endif %}">
-                    文章管理
-                </a>
-
                 <a href="{{ url_for('favorite.favorites') }}"
                    class="nav-item {% if request.endpoint == 'favorite.favorites' %}active{% endif %}">
                     收藏夹
@@ -85,12 +70,18 @@
                     </span>
 
                     <div class="user-avatar">
-                        {{ g.current_user.username[0]|upper }}
+                        <img
+                            src="{{ url_for('settings.get_current_user_avatar') }}"
+                            alt="用户头像"
+                            onerror="this.style.display='none'; this.nextElementSibling.hidden=false;"
+                        >
+                        <span hidden>{{ g.current_user.username[0]|upper }}</span>
                     </div>
 
-                    <!-- 退出登录表单 -->
                     <form method="POST" action="{{ url_for('auth.logout') }}">
-                        <button type="submit">退出登录</button>
+                        <button type="submit" class="logout-button">
+                            退出登录
+                        </button>
                     </form>
 
                 </div>
@@ -108,6 +99,9 @@
         </div>
 
     </div>
+    <script src="{{ url_for('static', filename='js/dialog.js') }}"></script>
+    <!-- 子模板的 JavaScript 脚本 -->
+    {% block extra_js %}{% endblock %}
 
 </body>
 </html>

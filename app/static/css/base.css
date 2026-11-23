@@ -2,8 +2,7 @@
    1. 全局基础设置
    ============================== */
 
-*{
-
+* {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -15,35 +14,46 @@ body {
     color: #1e293b;
     line-height: 1.6;
 }
+
 /* ==============================
    2. 页面整体布局
    ============================== */
+
 .app-container {
     display: flex;
     min-height: 100vh;
 }
+
 /* ==============================
    3. 左侧导航栏
    ============================== */
-   .sidebar {
+
+.sidebar {
     width: 240px;
     flex-shrink: 0;
     background-color: #243247;
     color: #ffffff;
     padding: 24px 16px;
-   }
+}
+
 /* ==============================
    4. 右侧页面区域
    ============================== */
+
 .main-container {
     flex: 1;
     min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-}   
+    padding: 32px;
+    overflow-y: auto;
+}
+
 /* ==============================
    5. 顶部导航栏
    ============================== */
+
 .header {
     height: 68px;
     flex-shrink: 0;
@@ -53,7 +63,7 @@ body {
     padding: 0 32px;
     background-color: #ffffff;
     border-bottom: 1px solid #e5e7eb;
-}   
+}
 
 .header-left {
     font-size: 18px;
@@ -71,21 +81,41 @@ body {
 .user-avatar {
     width: 36px;
     height: 36px;
+    flex-shrink: 0;
+    overflow: hidden;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     border-radius: 50%;
     background-color: #4f46e5;
     color: #ffffff;
     font-weight: 600;
 }
+
+/* 右上角头像图片 */
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* 确保隐藏状态生效 */
+.user-avatar img[hidden],
+.user-avatar span[hidden] {
+    display: none;
+}
+
 /* ==============================
    6. 侧边栏内容
    ============================== */
 
 .logo {
     padding: 8px 8px 32px;
-} 
+}
 
 .logo h2 {
     font-size: 20px;
@@ -106,23 +136,364 @@ body {
     color: #cbd5e1;
     text-decoration: none;
     font-size: 14px;
-    transition: background-color 0.2s,color 0.2s;
+    transition: background-color 0.2s, color 0.2s;
 }
 
-.nav-item:hover {
-    background-color: #4f46e5;
-    color: #ffffff;
-}
-/* ==============================
-   7. 右侧主内容区
-   ============================== */
-.main-container {
-    flex: 1;
-    min-height: 0;
-    padding: 32px;
-    overflow-y: auto;
-}   
+.nav-item:hover,
 .nav-item.active {
     background-color: #4f46e5;
     color: #ffffff;
+}
+
+/* ==============================
+   7. 页面主体内容
+   ============================== */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* ==============================
+   8. 顶部退出登录按钮
+   ============================== */
+
+.header-right form {
+    margin: 0;
+}
+
+.logout-button {
+    height: 36px;
+    padding: 0 15px;
+    border: 1px solid #e0e7ff;
+    border-radius: 8px;
+    background-color: #eef2ff;
+    color: #4f46e5;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background-color 0.2s,
+        border-color 0.2s,
+        color 0.2s;
+}
+
+.logout-button:hover {
+    border-color: #c7d2fe;
+    background-color: #e0e7ff;
+    color: #4338ca;
+}
+
+.logout-button:focus-visible {
+    outline: 3px solid rgba(99, 102, 241, 0.2);
+    outline-offset: 2px;
+}
+
+/* ==============================
+   9. 全站统一弹窗
+   ============================== */
+
+/* 弹窗本体 */
+.app-dialog {
+    width: min(460px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100vh - 40px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+
+    background-color: #ffffff;
+    color: #1e293b;
+
+    box-shadow:
+        0 20px 45px rgba(15, 23, 42, 0.16),
+        0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+/* 原生 dialog 的背景遮罩 */
+.app-dialog::backdrop {
+    background-color: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+}
+
+/* 弹窗表单 */
+.app-dialog form {
+    width: 100%;
+}
+
+/* 弹窗标题区域 */
+.dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 64px;
+    padding: 16px 22px;
+
+    border-bottom: 1px solid #e5e7eb;
+
+    cursor: grab;
+    user-select: none;
+}
+
+.dialog-header:active {
+    cursor: grabbing;
+}
+
+.dialog-header h2,
+.dialog-header h3 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* 关闭按钮 */
+.dialog-close-button {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 8px;
+
+    background-color: transparent;
+    color: #64748b;
+
+    font-family: inherit;
+    font-size: 22px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+}
+
+.dialog-close-button:hover {
+    background-color: #f1f5f9;
+    color: #1e293b;
+}
+
+/* 弹窗内容区域 */
+.dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    padding: 22px;
+}
+
+.dialog-body label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.dialog-body input,
+.dialog-body textarea,
+.dialog-body select {
+    width: 100%;
+    padding: 10px 12px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+
+    background-color: #ffffff;
+    color: #1e293b;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    outline: none;
+
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.dialog-body input:focus,
+.dialog-body textarea:focus,
+.dialog-body select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.dialog-body textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* 弹窗底部按钮区域 */
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+
+    padding: 16px 22px;
+
+    border-top: 1px solid #e5e7eb;
+}
+
+/* 取消按钮 */
+.dialog-cancel-button {
+    min-width: 76px;
+    height: 36px;
+    padding: 0 14px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+
+    background-color: #ffffff;
+    color: #475569;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s,
+        border-color 0.2s;
+}
+
+.dialog-cancel-button:hover {
+    background-color: #f8fafc;
+    border-color: #94a3b8;
+}
+
+/* 主要提交按钮 */
+.dialog-submit-button {
+    min-width: 76px;
+    height: 36px;
+    padding: 0 16px;
+
+    border: 1px solid #4f46e5;
+    border-radius: 8px;
+
+    background-color: #4f46e5;
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s,
+        border-color 0.2s;
+}
+
+.dialog-submit-button:hover {
+    border-color: #4338ca;
+    background-color: #4338ca;
+}
+
+/* 危险操作按钮 */
+.dialog-danger-button {
+    border-color: #dc2626;
+    background-color: #dc2626;
+}
+
+.dialog-danger-button:hover {
+    border-color: #b91c1c;
+    background-color: #b91c1c;
+}
+
+/* 按钮禁用状态 */
+.dialog-cancel-button:disabled,
+.dialog-submit-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* 键盘焦点 */
+.dialog-close-button:focus-visible,
+.dialog-cancel-button:focus-visible,
+.dialog-submit-button:focus-visible {
+    outline: 3px solid rgba(99, 102, 241, 0.2);
+    outline-offset: 2px;
+}
+
+/* ==============================
+   10. 全站统一工具栏按钮
+   ============================== */
+
+.toolbar-action-button {
+    min-height: 38px;
+    padding: 0 15px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    border: 1px solid #4f46e5;
+    border-radius: 8px;
+
+    background-color: #4f46e5;
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s,
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.toolbar-action-button:hover {
+    border-color: #4338ca;
+    background-color: #4338ca;
+}
+
+.toolbar-action-button:focus-visible {
+    outline: 3px solid rgba(99, 102, 241, 0.2);
+    outline-offset: 2px;
+}
+
+.toolbar-action-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ==============================
+   11. 小屏幕弹窗适配
+   ============================== */
+
+@media (max-width: 600px) {
+    .app-dialog {
+        width: calc(100vw - 24px);
+        max-height: calc(100vh - 24px);
+    }
+
+    .dialog-header {
+        padding: 14px 16px;
+    }
+
+    .dialog-body {
+        padding: 18px 16px;
+    }
+
+    .dialog-actions {
+        padding: 14px 16px;
+    }
 }
